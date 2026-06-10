@@ -1,0 +1,149 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HBYS - Yönetim Konsolu</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8fafc;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .stat-card {
+            transition: transform 0.2s;
+        }
+
+            .stat-card:hover {
+                transform: translateY(-5px);
+            }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm mb-4">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand d-flex align-items-center" href="index.html">
+                <img src="images/bilmed.png" alt="Bilmed Logo" height="35" class="d-inline-block align-text-top me-3 bg-white p-1 rounded">
+                <span class="fs-4 fw-bold text-white">HBYS <span class="fs-5 fw-normal text-secondary">| Yönetim Konsolu</span></span>
+            </a>
+
+            <div class="collapse navbar-collapse ms-5" id="navbarNav">
+                <ul class="navbar-nav gap-2">
+                    <li class="nav-item">
+                        <a class="nav-link active fw-semibold" href="index.html">🏠 Ana Sayfa</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-light opacity-75 fw-semibold" href="patients.html">🏥 Hasta Yönetimi</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-light opacity-75 fw-semibold" href="doctors.html">🩺 Doktor Yönetimi</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-light opacity-75 fw-semibold" href="appointments.html">📅 Randevular</a>
+                    </li>
+                </ul>
+            </div>
+
+            <button onclick="logout()" class="btn btn-sm btn-outline-danger fw-bold ms-auto">Çıkış Yap 🚪</button>
+        </div>
+    </nav>
+
+    <div class="container fluid px-4 mt-5">
+        <div class="row mb-4">
+            <div class="col-12">
+                <h2 class="fw-bold text-dark">🚀 Hastane Genel Durum Paneli</h2>
+                <p class="text-secondary">Sistemdeki anlık veriler ve yönetim modüllerine hızlı erişim.</p>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <div class="card stat-card shadow-sm border-0 bg-primary text-white rounded-3">
+                    <div class="card-body p-4 d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-white-50 fw-bold text-uppercase small">Toplam Kayıtlı Hasta</h6>
+                            <h2 class="display-5 fw-bold mb-0" id="txtTotalPatients">...</h2>
+                        </div>
+                        <span class="fs-1 opacity-50">🏥</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card stat-card shadow-sm border-0 bg-success text-white rounded-3">
+                    <div class="card-body p-4 d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-white-50 fw-bold text-uppercase small">Aktif Görevli Doktor</h6>
+                            <h2 class="display-5 fw-bold mb-0" id="txtActiveDoctors">...</h2>
+                        </div>
+                        <span class="fs-1 opacity-50">🩺</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card stat-card shadow-sm border-0 bg-warning text-dark rounded-3">
+                    <div class="card-body p-4 d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-dark-50 fw-bold text-uppercase small">Bugünkü Randevular</h6>
+                            <h2 class="display-5 fw-bold mb-0" id="txtTodayAppointments">...</h2>
+                        </div>
+                        <span class="fs-1 opacity-50">📅</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-12 mb-3">
+                <h5 class="fw-bold text-secondary">⚡ Hızlı İşlemler</h5>
+            </div>
+            <div class="col-md-4 mb-3">
+                <a href="patients.html" class="btn btn-outline-dark w-100 py-3 fw-semibold shadow-sm bg-white">➡️ Hasta Kabul ve Kayıt Ekranı</a>
+            </div>
+            <div class="col-md-4 mb-3">
+                <a href="doctors.html" class="btn btn-outline-dark w-100 py-3 fw-semibold shadow-sm bg-white">➡️ Poliklinik Doktor Atama</a>
+            </div>
+            <div class="col-md-4 mb-3">
+                <a href="appointments.html" class="btn btn-outline-dark w-100 py-3 fw-semibold shadow-sm bg-white">➡️ Yeni Randevu Planlama</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        if (localStorage.getItem('hbys_logged_in') !== 'true') {
+            window.location.href = 'login.html';
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            loadDashboardStats();
+        });
+
+        async function loadDashboardStats() {
+            try {
+                const response = await fetch('/api/dashboard');
+                if (!response.ok) throw new Error("İstatistikler sunucudan çekilemedi.");
+
+                const stats = await response.json();
+
+                document.getElementById('txtTotalPatients').textContent = stats.totalPatients;
+                document.getElementById('txtActiveDoctors').textContent = stats.activeDoctors;
+                document.getElementById('txtTodayAppointments').textContent = stats.todayAppointments;
+
+            } catch (error) {
+                console.error("Dashboard hatası:", error);
+                document.getElementById('txtTotalPatients').textContent = "0";
+                document.getElementById('txtActiveDoctors').textContent = "0";
+                document.getElementById('txtTodayAppointments').textContent = "0";
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('hbys_logged_in');
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+</html>

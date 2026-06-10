@@ -1,0 +1,331 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HBYS - Doktor Yönetim Paneli</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8fafc;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm mb-4">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand d-flex align-items-center" href="index.html">
+                <img src="images/bilmed.png" alt="Bilmed Logo" height="35" class="d-inline-block align-text-top me-3 bg-white p-1 rounded">
+                <span class="fs-4 fw-bold text-white">HBYS <span class="fs-5 fw-normal text-secondary">| Yönetim Konsolu</span></span>
+            </a>
+
+            <div class="collapse navbar-collapse ms-5" id="navbarNav">
+                <ul class="navbar-nav gap-2">
+                    <li class="nav-item">
+                        <a class="nav-link text-light opacity-75 fw-semibold" href="index.html">🏠 Ana Sayfa</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-light opacity-75 fw-semibold" href="patients.html">🏥 Hasta Yönetimi</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active fw-semibold" href="doctors.html">🩺 Doktor Yönetimi</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-light opacity-75 fw-semibold" href="appointments.html">📅 Randevular</a>
+                    </li>
+                </ul>
+            </div>
+
+            <button onclick="logout()" class="btn btn-sm btn-outline-danger fw-bold ms-auto">Çıkış Yap 🚪</button>
+        </div>
+    </nav>
+
+    <div class="container-fluid px-4">
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <div class="card shadow-sm border-0 rounded-3">
+                    <div class="card-header bg-primary text-white fw-bold py-3" id="formTitle">🩺 Yeni Doktor Kaydı</div>
+                    <div class="card-body p-4">
+                        <div id="alertBox" class="alert alert-danger d-none" role="alert"></div>
+                        <div id="successBox" class="alert alert-success d-none" role="alert">İşlem başarıyla tamamlandı!</div>
+
+                        <form id="doctorForm">
+                            <input type="hidden" id="doctorId" value="0">
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small text-secondary">İsim</label>
+                                <input type="text" id="firstName" class="form-control" required autocomplete="off">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small text-secondary">Soyisim</label>
+                                <input type="text" id="lastName" class="form-control" required autocomplete="off">
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small text-secondary">Uzmanlık Alanı / Branş</label>
+                                <select id="branch" class="form-select" required>
+                                    <option value="" disabled selected>Branş Seçiniz...</option>
+                                    <option value="Göz Hastalıkları"> Göz Hastalıkları</option>
+                                    <option value="Dahiliye (İç Hastalıkları)"> Dahiliye (İç Hastalıkları)</option>
+                                    <option value="Kardiyoloji"> Kardiyoloji</option>
+                                    <option value="Çocuk Sağlığı ve Hastalıkları"> Çocuk Sağlığı ve Hastalıkları</option>
+                                    <option value="Ortopedi ve Travmatoloji"> Ortopedi ve Travmatoloji</option>
+                                    <option value="Genel Cerrahi"> Genel Cerrahi</option>
+                                    <option value="Nöroloji"> Nöroloji</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small text-secondary">Telefon</label>
+                                <input type="tel" id="phoneNumber" class="form-control" placeholder="0555...">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small text-secondary">E-Posta</label>
+                                <input type="email" id="email" class="form-control" placeholder="doktor@hastane.com">
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-bold small text-secondary">Çalyşma Günleri</label>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <div class="form-check">
+                                        <input class="form-check-input working-day" type="checkbox" value="Monday" id="chkMon">
+                                        <label class="form-check-label small" for="chkMon">Pazartesi</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input working-day" type="checkbox" value="Tuesday" id="chkTue">
+                                        <label class="form-check-label small" for="chkTue">Salı</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input working-day" type="checkbox" value="Wednesday" id="chkWed">
+                                        <label class="form-check-label small" for="chkWed">Çarşamba</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input working-day" type="checkbox" value="Thursday" id="chkThu">
+                                        <label class="form-check-label small" for="chkThu">Perşembe</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input working-day" type="checkbox" value="Friday" id="chkFri">
+                                        <label class="form-check-label small" for="chkFri">Cuma</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3 form-check form-switch pt-2">
+                                <input class="form-check-input" type="checkbox" id="isActive" checked>
+                                <label class="form-check-label fw-semibold small text-dark" for="isActive">Doktor Aktif mi?</label>
+                            </div>
+
+                            <div class="d-flex gap-2 pt-2">
+                                <button type="submit" id="btnSubmit" class="btn btn-success flex-grow-1 py-2 fw-bold">Doktoru Kaydet</button>
+                                <button type="button" id="btnCancel" class="btn btn-secondary d-none py-2" onclick="resetForm()">Vazgeç</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-8">
+                <div class="card shadow-sm border-0 rounded-3">
+                    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
+                        <span class="fw-bold">📋 Görevli Doktor Listesi</span>
+                        <button onclick="loadDoctors()" class="btn btn-sm btn-light fw-semibold">Listeyi Yenile</button>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover align-middle mb-0">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th class="ps-4">ID</th>
+                                        <th>Doktor Ad Soyad</th>
+                                        <th>Branş / Poliklinik</th>
+                                        <th>Telefon</th>
+                                        <th>Çalışma Günleri</th>
+                                        <th>Durum</th>
+                                        <th class="text-center pe-4">İşlemler</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="doctorTableBody">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        if (localStorage.getItem('hbys_logged_in') !== 'true') {
+            window.location.href = 'login.html';
+        }
+
+        const apiUrl = '/api/doctors';
+
+        document.addEventListener("DOMContentLoaded", () => {
+            loadDoctors();
+            document.getElementById('doctorForm').addEventListener('submit', saveDoctor);
+        });
+
+        function translateDays(daysString) {
+            if (!daysString) return '-';
+            const mapping = {
+                'Monday': 'Pzt',
+                'Tuesday': 'Sal',
+                'Wednesday': 'Çar',
+                'Thursday': 'Per',
+                'Friday': 'Cum'
+            };
+            return daysString.split(',').map(d => mapping[d.trim()] || d.trim()).join(', ');
+        }
+
+        async function loadDoctors() {
+            try {
+                const response = await fetch(apiUrl);
+                if (!response.ok) throw new Error("Veri çekilemedi");
+                const doctors = await response.json();
+
+                const tbody = document.getElementById('doctorTableBody');
+                tbody.innerHTML = '';
+
+                doctors.forEach(d => {
+                    const statusBadge = d.isActive
+                        ? `<span class="badge bg-success">Aktif</span>`
+                        : `<span class="badge bg-danger">Pasif</span>`;
+
+                    const workingDaysTxt = translateDays(d.availableDays || d.AvailableDays);
+
+                    const row = `<tr>
+                                <td class="ps-4">${d.id}</td>
+                                <td class="fw-semibold text-dark">Dr. ${d.firstName} ${d.lastName}</td>
+                                <td><span class="badge bg-secondary py-1.5 px-2.5">${d.branch}</span></td>
+                                <td>${d.phoneNumber || '-'}</td>
+                                <td class="small fw-semibold text-primary">${workingDaysTxt}</td>
+                                <td>${statusBadge}</td>
+                                <td class="text-center pe-4">
+                                    <button class="btn btn-sm btn-warning fw-semibold me-1" onclick="editDoctor(${d.id}, '${d.firstName}', '${d.lastName}', '${d.branch}', '${d.phoneNumber || ''}', '${d.email || ''}', ${d.isActive}, '${d.availableDays || d.AvailableDays || ''}')">Düzenle</button>
+                                    <button class="btn btn-sm btn-danger fw-semibold" onclick="deleteDoctor(${d.id})">Sil</button>
+                                </td>
+                            </tr>`;
+                    tbody.innerHTML += row;
+                });
+            } catch (error) {
+                console.error("Doktorlar yüklenirken hata oluştu:", error);
+            }
+        }
+
+        async function saveDoctor(e) {
+            e.preventDefault();
+
+            const alertBox = document.getElementById('alertBox');
+            const successBox = document.getElementById('successBox');
+            alertBox.classList.add('d-none');
+            successBox.classList.add('d-none');
+
+            const id = parseInt(document.getElementById('doctorId').value);
+
+            const selectedDays = Array.from(document.querySelectorAll('.working-day:checked'))
+                .map(cb => cb.value)
+                .join(',');
+
+            const doctorData = {
+                firstName: document.getElementById('firstName').value,
+                lastName: document.getElementById('lastName').value,
+                branch: document.getElementById('branch').value,
+                phoneNumber: document.getElementById('phoneNumber').value,
+                email: document.getElementById('email').value,
+                availableDays: selectedDays,
+                isActive: document.getElementById('isActive').checked
+            };
+
+            const isEdit = id > 0;
+            if (isEdit) {
+                doctorData.id = id;
+            }
+
+            const url = isEdit ? `${apiUrl}/${id}` : apiUrl;
+            const method = isEdit ? 'PUT' : 'POST';
+
+            try {
+                const response = await fetch(url, {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(doctorData)
+                });
+
+                if (response.ok) {
+                    successBox.classList.remove('d-none');
+                    resetForm();
+                    loadDoctors();
+                    setTimeout(() => successBox.classList.add('d-none'), 3000);
+                } else {
+                    const errorData = await response.json();
+                    alertBox.innerText = errorData.error || "İşlem başarısız.";
+                    alertBox.classList.remove('d-none');
+                }
+            } catch (error) {
+                alertBox.innerText = "Sunucu bağlantı hatası.";
+                alertBox.classList.remove('d-none');
+            }
+        }
+
+        async function deleteDoctor(id) {
+            if (confirm(`${id} ID'li doktoru silmek istediğinize emin misiniz?`)) {
+                try {
+                    const response = await fetch(`${apiUrl}/${id}`, { method: 'DELETE' });
+                    if (response.ok) {
+                        loadDoctors();
+                    } else {
+                        alert("Silme işlemi sırasında backend hatası oluştu.");
+                    }
+                } catch (error) {
+                    console.error("Silerken hata:", error);
+                }
+            }
+        }
+
+        function editDoctor(id, firstName, lastName, branch, phoneNumber, email, isActive, availableDays) {
+            document.getElementById('doctorId').value = id;
+            document.getElementById('firstName').value = firstName;
+            document.getElementById('lastName').value = lastName;
+            document.getElementById('branch').value = branch;
+            document.getElementById('phoneNumber').value = phoneNumber;
+            document.getElementById('email').value = email;
+            document.getElementById('isActive').checked = isActive;
+
+            document.querySelectorAll('.working-day').forEach(cb => cb.checked = false);
+
+            if (availableDays) {
+                availableDays.split(',').forEach(day => {
+                    const cb = Array.from(document.querySelectorAll('.working-day')).find(c => c.value === day.trim());
+                    if (cb) cb.checked = true;
+                });
+            }
+
+            document.getElementById('formTitle').innerText = "✏️ Doktor Düzenle (ID: " + id + ")";
+            document.getElementById('btnSubmit').innerText = "Değişiklikleri Kaydet";
+            document.getElementById('btnSubmit').className = "btn btn-warning flex-grow-1 py-2 fw-bold";
+            document.getElementById('btnCancel').classList.remove('d-none');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function resetForm() {
+            document.getElementById('doctorForm').reset();
+            document.getElementById('doctorId').value = "0";
+            document.querySelectorAll('.working-day').forEach(cb => cb.checked = false);
+            document.getElementById('formTitle').innerText = "🩺 Yeni Doktor Kaydı";
+            document.getElementById('btnSubmit').innerText = "Doktoru Kaydet";
+            document.getElementById('btnSubmit').className = "btn btn-success flex-grow-1 py-2 fw-bold";
+            document.getElementById('btnCancel').classList.add('d-none');
+            document.getElementById('isActive').checked = true;
+        }
+
+        function logout() {
+            localStorage.removeItem('hbys_logged_in');
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+</html>

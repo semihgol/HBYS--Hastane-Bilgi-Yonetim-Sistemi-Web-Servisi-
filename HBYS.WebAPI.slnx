@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="HBYS.Business/HBYS.Business.csproj" />
+  <Project Path="HBYS.DataAccess/HBYS.DataAccess.csproj" />
+  <Project Path="HBYS.Entities/HBYS.Entities.csproj" />
+  <Project Path="HBYS.WebAPI/HBYS.WebAPI.csproj" />
+</Solution>
