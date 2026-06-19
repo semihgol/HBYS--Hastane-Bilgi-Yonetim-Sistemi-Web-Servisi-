@@ -1,4 +1,5 @@
 ﻿using HBYS.Entities;
+using HBYS.Entities.Concrete;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -26,5 +27,6 @@ namespace HBYS.DataAccess
         public DbSet<Appointment> Appointments { get; set; }
         public DbSet<Prescription> Prescriptions { get; set; }
         public DbSet<RadiologyImage> RadiologyImages { get; set; }
+        public DbSet<EmergencyPatient> EmergencyPatients { get; set; }
     }
 }

@@ -1,0 +1,367 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HBYS - Acil Servis & Triaj Yönetimi</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f1f5f9;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .navbar-custom {
+            background-color: #212529;
+        }
+
+        .triage-column {
+            background-color: #ffffff;
+            border-top: 5px solid #ccc;
+            border-radius: 8px;
+            padding: 15px;
+            min-height: 400px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .col-red {
+            border-top-color: #dc3545 !important;
+            background-color: #fff5f5;
+        }
+
+        .col-yellow {
+            border-top-color: #ffc107 !important;
+            background-color: #fffdf1;
+        }
+
+        .col-green {
+            border-top-color: #198754 !important;
+            background-color: #f4fbf7;
+        }
+
+        .patient-card {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+        }
+
+        .patient-card-red {
+            border-left: 5px solid #dc3545;
+        }
+
+        .patient-card-yellow {
+            border-left: 5px solid #ffc107;
+        }
+
+        .patient-card-green {
+            border-left: 5px solid #198754;
+        }
+
+        .time-badge {
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 3px 6px;
+            border-radius: 4px;
+        }
+
+        .examination-panel {
+            background-color: #ffffff;
+            border-top: 5px solid #0d6efd;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .exam-card {
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 15px;
+        }
+
+        .hbys-toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            background-color: #198754;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            display: none;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="hbysToast" class="hbys-toast">
+        <i class="bi bi-check-circle-fill"></i>
+        <span id="toastMessage">İşlem Başarılı!</span>
+    </div>
+
+    <nav class="navbar navbar-expand-lg navbar-custom navbar-dark py-2 shadow-sm">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand d-flex align-items-center" href="index.html">
+                <img src="images/bilmed.png" alt="Bilmed Logo" height="35" class="d-inline-block align-text-top me-3 bg-white p-1 rounded">
+                <span class="fs-4 fw-bold text-white">HBYS <span class="fs-5 fw-normal text-secondary">| Acil Modülü</span></span>
+            </a>
+            <div class="collapse navbar-collapse ms-5">
+                <ul class="navbar-nav gap-2">
+                    <li class="nav-item"><a class="nav-link text-light opacity-75 fw-semibold" href="index.html"><i class="bi bi-speedometer2 me-2"></i>Ana Sayfa</a></li>
+                    <li class="nav-item"><a class="nav-link text-light opacity-75 fw-semibold" href="patients.html"><i class="bi bi-person-bounding-box me-2"></i>Hasta Yönetimi</a></li>
+                    <li class="nav-item"><a class="nav-link text-light opacity-75 fw-semibold" href="doctors.html"><i class="bi bi-heart-pulse me-2"></i>Doktor Yönetimi</a></li>
+                    <li class="nav-item"><a class="nav-link text-light opacity-75 fw-semibold" href="appointments.html"><i class="bi bi-calendar-check me-2"></i>Randevular</a></li>
+                    <li class="nav-item"><a class="nav-link active fw-semibold" href="emergency.html"><i class="bi bi-heart-pulse-fill text-danger me-2"></i>Acil & Triaj</a></li>
+                    <li class="nav-item"><a class="nav-link text-light opacity-75 fw-semibold" href="inpatients.html"><i class="bi bi-heart-pulse-fill text-info me-2"></i>Yoğun Bakım Servisi</a></li>
+                </ul>
+            </div>
+            <button onclick="logout()" class="btn btn-sm btn-outline-danger fw-bold">Çıkış Yap</button>
+        </div>
+    </nav>
+
+    <div class="container-fluid px-4 mt-4">
+        <div class="row g-4 mb-4">
+            <div class="col-lg-3">
+                <div class="card p-4 shadow-sm border-0 bg-white">
+                    <h4 class="fw-bold text-dark mb-3"><i class="bi bi-person-plus-fill text-danger"></i> Hızlı Triaj Girişi</h4>
+                    <form id="quickTriageForm" onsubmit="return false;">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Hasta Adı Soyadı</label>
+                            <input type="text" id="pName" class="form-control" required placeholder="Ad Soyadı giriniz">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Şikayeti</label>
+                            <input type="text" id="pComplaint" class="form-control" required placeholder="Geliş sebebi / Semptom">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Atanacak Doktor</label>
+                            <select id="pDoctor" class="form-select" required>
+                                <option value="Doç. Dr. Semih Göl">Doç. Dr. Semih Göl</option>
+                                <option value="Op. Dr. Elif Yılmaz">Op. Dr. Elif Yılmaz</option>
+                                <option value="Uzm. Dr. Kemal Arslan">Uzm. Dr. Kemal Arslan</option>
+                            </select>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Triaj Alan Seçimi</label>
+                            <select id="pZone" class="form-select fw-bold" required>
+                                <option value="RED">🔴 KIRMIZI ALAN (Kritik)</option>
+                                <option value="YELLOW">🟡 SARI ALAN (Gözlem)</option>
+                                <option value="GREEN">🟢 YEŞİL ALAN (Ayaktan)</option>
+                            </select>
+                        </div>
+                        <button type="button" onclick="addPatientToQueue()" class="btn btn-danger w-100 fw-bold py-2">
+                            <i class="bi bi-plus-circle me-2"></i> Kuyruğa Ekle
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-9">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="triage-column col-red">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <h5 class="fw-bold text-danger m-0">🔴 KIRMIZI ALAN</h5>
+                                <span class="badge bg-danger rounded-pill" id="badgeRed">0</span>
+                            </div>
+                            <div class="text-danger small fw-bold mb-3">Hedef Süre: 0 Dk (Derhal)</div>
+                            <div id="queueRed"></div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="triage-column col-yellow">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <h5 class="fw-bold text-warning-emphasis m-0">🟡 SARI ALAN</h5>
+                                <span class="badge bg-warning text-dark rounded-pill" id="badgeYellow">0</span>
+                            </div>
+                            <div class="text-warning-emphasis small fw-bold mb-3">Maksimum Bekleme: 60 Dk</div>
+                            <div id="queueYellow"></div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="triage-column col-green">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <h5 class="fw-bold text-success m-0">🟢 YEŞİL ALAN</h5>
+                                <span class="badge bg-success rounded-pill" id="badgeGreen">0</span>
+                            </div>
+                            <div class="text-success small fw-bold mb-3">Maksimum Bekleme: 120 Dk</div>
+                            <div id="queueGreen"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-12">
+                <div class="examination-panel">
+                    <h4 class="fw-bold text-primary mb-4"><i class="bi bi-heart-pulse-fill"></i> Aktif Muayene Odaları ve Giriş Modülü</h4>
+                    <div id="activeExaminations" class="row g-3">
+                        <div class="col-12 text-center text-muted py-4" id="emptyExamMessage">
+                            <i class="bi bi-clipboard2-pulse fs-2"></i>
+                            <p class="mt-2 mb-0">Şu anda muayene odalarında işlem gören acil hasta bulunmamaktadır.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let emergencyPatients = [
+            { id: 1, name: "Mehmet Demir", complaint: "Kalp Krizi Şüphesi", zone: "RED", doctor: "Doç. Dr. Semih Göl", time: 0 },
+            { id: 2, name: "Ayşe Kaya", complaint: "Sağ Kolda Açık Kırık", zone: "YELLOW", doctor: "Op. Dr. Elif Yılmaz", time: 14 },
+            { id: 3, name: "Caner Öz", complaint: "Yüksek Ateş ve Boğaz Ağrısı", zone: "GREEN", doctor: "Uzm. Dr. Kemal Arslan", time: 35 }
+        ];
+
+        let activeExaminations = [];
+
+        document.addEventListener("DOMContentLoaded", () => {
+            updateDashboard();
+            setInterval(() => { emergencyPatients.forEach(p => p.time++); updateDashboard(); }, 60000);
+        });
+
+        function showNotification(message) {
+            const toast = document.getElementById("hbysToast");
+            document.getElementById("toastMessage").textContent = message;
+            toast.style.display = "flex";
+            setTimeout(() => { toast.style.display = "none"; }, 3000);
+        }
+
+        function updateDashboard() {
+            const redContainer = document.getElementById("queueRed");
+            const yellowContainer = document.getElementById("queueYellow");
+            const greenContainer = document.getElementById("queueGreen");
+
+            redContainer.innerHTML = ""; yellowContainer.innerHTML = ""; greenContainer.innerHTML = "";
+            let rCount = 0, yCount = 0, gCount = 0;
+
+            emergencyPatients.forEach(p => {
+                let timeLimitHtml = "";
+                if (p.zone === "RED") {
+                    timeLimitHtml = `<span class="time-badge bg-danger text-white d-block text-center mb-2"><i class="bi bi-exclamation-triangle-fill"></i> ACİL MÜDAHALE (Giriş: ${p.time} dk önce)</span>`;
+                } else if (p.zone === "YELLOW") {
+                    let remaining = Math.max(0, 60 - p.time);
+                    timeLimitHtml = `<span class="time-badge bg-warning text-dark d-block text-center mb-2"><i class="bi bi-clock-history"></i> Kalan Süre: ${remaining} dk / 60 dk</span>`;
+                } else if (p.zone === "GREEN") {
+                    let remaining = Math.max(0, 120 - p.time);
+                    timeLimitHtml = `<span class="time-badge bg-success text-white d-block text-center mb-2"><i class="bi bi-clock"></i> Kalan Süre: ${remaining} dk / 120 dk</span>`;
+                }
+
+                const cardHtml = `
+                        <div class="patient-card patient-card-${p.zone.toLowerCase()} shadow-sm">
+                            <div class="fw-bold text-dark fs-5 mb-1">${p.name}</div>
+                            <div class="small text-secondary mb-1"><strong>Şikayet:</strong> ${p.complaint}</div>
+                            <div class="small text-muted mb-2"><strong>Hekim:</strong> ${p.doctor}</div>
+                            ${timeLimitHtml}
+                            <button onclick="moveToExamination(${p.id})" class="btn btn-sm btn-outline-primary w-100 py-1">
+                                <i class="bi bi-arrow-right-circle me-1"></i> Muayeneye Al
+                            </button>
+                        </div>
+                    `;
+
+                if (p.zone === "RED") { redContainer.innerHTML += cardHtml; rCount++; }
+                else if (p.zone === "YELLOW") { yellowContainer.innerHTML += cardHtml; yCount++; }
+                else if (p.zone === "GREEN") { greenContainer.innerHTML += cardHtml; gCount++; }
+            });
+
+            document.getElementById("badgeRed").textContent = rCount;
+            document.getElementById("badgeYellow").textContent = yCount;
+            document.getElementById("badgeGreen").textContent = gCount;
+            renderExaminations();
+        }
+
+        function renderExaminations() {
+            const examContainer = document.getElementById("activeExaminations");
+            examContainer.innerHTML = "";
+
+            if (activeExaminations.length === 0) {
+                examContainer.innerHTML = `
+                        <div class="col-12 text-center text-muted py-4" id="emptyExamMessage">
+                            <i class="bi bi-clipboard2-pulse fs-2"></i>
+                            <p class="mt-2 mb-0">Şu anda muayene odalarında işlem gören acil hasta bulunmamaktadır.</p>
+                        </div>
+                    `;
+                return;
+            }
+
+            let allCardsHtml = "";
+            activeExaminations.forEach(p => {
+                let badgeColor = p.zone === "RED" ? "bg-danger" : (p.zone === "YELLOW" ? "bg-warning text-dark" : "bg-success");
+                let zoneText = p.zone === "RED" ? "KIRMIZI ALAN" : (p.zone === "YELLOW" ? "SARI ALAN" : "YEŞİL ALAN");
+
+                allCardsHtml += `
+                        <div class="col-md-6 col-lg-4">
+                            <div class="exam-card shadow-sm border-start border-primary border-4">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <h5 class="fw-bold text-dark m-0">${p.name}</h5>
+                                    <span class="badge ${badgeColor} fw-bold small">${zoneText}</span>
+                                </div>
+                                <p class="text-secondary small mb-2"><strong>Şikayet:</strong> ${p.complaint} | <strong>Hekim:</strong> ${p.doctor}</p>
+                                <hr class="my-2 text-muted">
+                                <div class="row g-2">
+                                    <div class="col-12">
+                                        <input type="text" id="diagnosis_${p.id}" class="form-control form-control-sm" placeholder="Tanı / Teşhis Giriniz">
+                                    </div>
+                                    <div class="col-12">
+                                        <input type="text" id="prescription_${p.id}" class="form-control form-control-sm" placeholder="Reçete / İlaçlar">
+                                    </div>
+                                    <div class="col-12">
+                                        <select id="outcome_${p.id}" class="form-select form-select-sm fw-medium">
+                                            <option value="Taburcu">Ayaktan Tedavi / Taburcu</option>
+                                            <option value="Müşahade">Müşahade Altına Al (Gözlem)</option>
+                                            <option value="Yatış">Yoğun Bakım Servis Yatışı Ver</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-12 mt-2">
+                                        <button onclick="completeExamination(${p.id})" class="btn btn-sm btn-success w-100 fw-bold">
+                                            <i class="bi bi-check-lg"></i> Muayeneyi Tamamla ve Kaydet
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+            });
+            examContainer.innerHTML = allCardsHtml;
+        }
+
+        function addPatientToQueue() {
+            const name = document.getElementById("pName").value.trim();
+            const complaint = document.getElementById("pComplaint").value.trim();
+            const doctor = document.getElementById("pDoctor").value;
+            const zone = document.getElementById("pZone").value;
+
+            if (name === "" || complaint === "") { alert("Lütfen hasta adı ve şikayet alanlarını doldurunuz."); return; }
+
+            const newPatient = { id: Date.now(), name: name, complaint: complaint, zone: zone, doctor: doctor, time: 0 };
+            emergencyPatients.push(newPatient); updateDashboard();
+            document.getElementById("pName").value = ""; document.getElementById("pComplaint").value = "";
+        }
+
+        function moveToExamination(id) {
+            const patient = emergencyPatients.find(p => p.id === id);
+            if (patient) { activeExaminations.push(patient); emergencyPatients = emergencyPatients.filter(p => p.id !== id); updateDashboard(); }
+        }
+
+        function completeExamination(id) {
+            const diagnosis = document.getElementById(`diagnosis_${id}`).value.trim();
+            const outcome = document.getElementById(`outcome_${id}`).value;
+            if (diagnosis === "") { alert("Lütfen kaydetmeden önce hastaya bir Tanı/Teşhis giriniz."); return; }
+
+            activeExaminations = activeExaminations.filter(p => p.id !== id); updateDashboard();
+            showNotification(`Muayene Tamamlandı! Sonuç: ${outcome}`);
+        }
+
+        function logout() { localStorage.removeItem('hbys_logged_in'); window.location.href = 'login.html'; }
+    </script>
+</body>
+</html>

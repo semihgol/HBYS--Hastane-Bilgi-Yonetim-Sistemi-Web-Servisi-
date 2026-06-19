@@ -10,7 +10,6 @@ public class PatientRepository : IPatientRepository
 {
     private readonly HbysDbContext _context;
 
-    // Depedency Injection ile DbContext'imizi içeri alıyoruz
     public PatientRepository(HbysDbContext context)
     {
         _context = context;
@@ -29,7 +28,7 @@ public class PatientRepository : IPatientRepository
     public void Add(Patient patient)
     {
         _context.Patients.Add(patient);
-        _context.SaveChanges(); // SQL'e kaydetme emri (Transaction mantığı)
+        _context.SaveChanges(); 
     }
 
     public void Update(Patient patient)

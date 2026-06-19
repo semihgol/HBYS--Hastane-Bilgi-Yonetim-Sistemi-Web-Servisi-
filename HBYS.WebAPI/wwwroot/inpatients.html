@@ -1,0 +1,418 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HBYS - Yoğun Bakım Modülü</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f1f5f9;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .navbar-custom {
+            background-color: #212529;
+        }
+
+        .clinic-card {
+            background-color: #ffffff;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .bed-box {
+            border: 2px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 10px;
+            text-align: center;
+            background-color: #f8fafc;
+            transition: all 0.2s ease;
+        }
+
+        .bed-occupied {
+            border-color: #dc3545;
+            background-color: #fff5f5;
+        }
+
+        .bed-empty {
+            border-color: #198754;
+            background-color: #f4fbf7;
+        }
+
+        .hbys-toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            background-color: #0dcaf0;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            display: none;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+        }
+
+        .step-badge {
+            font-size: 0.75rem;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="hbysToast" class="hbys-toast">
+        <i class="bi bi-info-circle-fill"></i>
+        <span id="toastMessage">İşlem Gerçekleştirildi</span>
+    </div>
+
+    <nav class="navbar navbar-expand-lg navbar-custom navbar-dark py-2 shadow-sm">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand d-flex align-items-center" href="index.html">
+                <img src="images/bilmed.png" alt="Bilmed Logo" height="35" class="d-inline-block align-text-top me-3 bg-white p-1 rounded">
+                <span class="fs-4 fw-bold text-white">HBYS <span class="fs-5 fw-normal text-secondary">| Yoğun Bakım Modülü</span></span>
+            </a>
+            <div class="collapse navbar-collapse ms-5">
+                <ul class="navbar-nav gap-2">
+                    <li class="nav-item"><a class="nav-link text-light opacity-75 fw-semibold" href="index.html"><i class="bi bi-speedometer2 me-2"></i>Ana Sayfa</a></li>
+                    <li class="nav-item"><a class="nav-link text-light opacity-75 fw-semibold" href="patients.html"><i class="bi bi-person-bounding-box me-2"></i>Hasta Yönetimi</a></li>
+                    <li class="nav-item"><a class="nav-link text-light opacity-75 fw-semibold" href="doctors.html"><i class="bi bi-heart-pulse me-2"></i>Doktor Yönetimi</a></li>
+                    <li class="nav-item"><a class="nav-link text-light opacity-75 fw-semibold" href="appointments.html"><i class="bi bi-calendar-check me-2"></i>Randevular</a></li>
+                    <li class="nav-item"><a class="nav-link text-light opacity-75 fw-semibold" href="emergency.html"><i class="bi bi-heart-pulse-fill text-danger me-2"></i>Acil & Triaj</a></li>
+                    <li class="nav-item"><a class="nav-link active fw-semibold" href="inpatients.html"><i class="bi bi-heart-pulse-fill text-info me-2"></i>Yoğun Bakım Servisi</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid px-4 mt-4">
+        <div class="row g-4">
+
+            <!-- SOL KOLON: Yoğun Bakım Bekleyenler -->
+            <div class="col-lg-4">
+                <div class="card p-3 shadow-sm border-0 bg-white" style="min-height: 550px;">
+                    <h4 class="fw-bold text-dark mb-1"><i class="bi bi-clock-history text-warning"></i> Yoğun Bakım Bekleyenler</h4>
+                    <p class="text-muted small">Acil veya poliklinikten kritik durum tespitiyle yoğun bakıma sevk edilen hastalar.</p>
+                    <hr class="mt-1">
+                    <div id="waitingForBedList"></div>
+                </div>
+            </div>
+
+            <!-- SAĞ KOLON: Yoğun Bakım Üniteleri Kat Planı -->
+            <div class="col-lg-8">
+                <div class="card p-3 shadow-sm border-0 bg-white mb-4">
+                    <h4 class="fw-bold text-dark mb-1"><i class="bi bi-hospital-fill text-primary"></i> Yoğun Bakım Üniteleri Kat Planı</h4>
+                    <p class="text-muted small mb-0">Basamak seviyelerine göre kritik yatak doluluk ve cihaz durum matrisi.</p>
+                </div>
+
+                <!-- 1. BASAMAK -->
+                <div class="clinic-card">
+                    <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
+                        <h5 class="fw-bold text-dark m-0"><i class="bi bi-heart-pulse text-primary"></i> 1. Basamak Yoğun Bakım</h5>
+                        <span class="badge bg-secondary step-badge">Minimal Takip / Stabil</span>
+                    </div>
+                    <div class="row g-3" id="beds_basamak1"></div>
+                </div>
+
+                <!-- 2. BASAMAK -->
+                <div class="clinic-card">
+                    <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
+                        <h5 class="fw-bold text-dark m-0"><i class="bi bi-activity text-warning"></i> 2. Basamak Yoğun Bakım</h5>
+                        <span class="badge bg-warning text-dark step-badge">Tekli Organ Desteği / Yakın Takip</span>
+                    </div>
+                    <div class="row g-3" id="beds_basamak2"></div>
+                </div>
+
+                <!-- 3. BASAMAK -->
+                <div class="clinic-card">
+                    <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
+                        <h5 class="fw-bold text-dark m-0"><i class="bi bi-lightning-charge-fill text-danger"></i> 3. Basamak Yoğun Bakım</h5>
+                        <span class="badge bg-danger step-badge">Multidisipliner / Ventilatör & Yaşam Desteği</span>
+                    </div>
+                    <div class="row g-3" id="beds_basamak3"></div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- HASTA VİTAL TAKİP MODAL'I -->
+    <div class="modal fade" id="patientTrackingModal" tabindex="-1" aria-labelledby="patientTrackingModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title fw-bold" id="patientTrackingModalLabel"><i class="bi bi-heart-pulse-fill text-danger me-2"></i>Saatlik Vital Takip Kartı</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="p-2 mb-3 bg-light rounded border">
+                        <strong>Hasta Adı:</strong> <span id="modalPatientName" class="me-4 text-primary"></span>
+                        <strong>Yatak:</strong> <span id="modalBedNo" class="text-danger"></span>
+                    </div>
+
+                    <!-- Göstermelik Son 2-3 Saatlik Tablo Yapısı -->
+                    <h6 class="fw-bold text-secondary mb-2"><i class="bi bi-clock-history"></i> Son Saatlik Ölçüm Değerleri</h6>
+                    <div class="table-responsive">
+                        <table class="table table-bordered text-center align-middle small">
+                            <thead class="table-secondary">
+                                <tr>
+                                    <th>Saat</th>
+                                    <th>Tansiyon (mmHg)</th>
+                                    <th>Nabız (bpm)</th>
+                                    <th>Şeker (mg/dL)</th>
+                                    <th>Solunum (p/min)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="vitalTableBody">
+                                <!-- JavaScript dinamik basacak -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <hr>
+                    <!-- Yeni Vital Ekleme Alanı -->
+                    <h6 class="fw-bold text-dark mb-2"><i class="bi bi-plus-circle-fill text-success"></i> Yeni Saatlik Değer Girişi</h6>
+                    <form id="vitalEntryForm" onsubmit="return false;" class="row g-2">
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Saat</label>
+                            <input type="text" id="vTime" class="form-control form-control-sm" placeholder="Örn: 14:00" required>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small fw-semibold">Tansiyon</label>
+                            <input type="text" id="vBlood" class="form-control form-control-sm" placeholder="120/80" required>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small fw-semibold">Nabız</label>
+                            <input type="number" id="vPulse" class="form-control form-control-sm" placeholder="80" required>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small fw-semibold">Şeker</label>
+                            <input type="number" id="vSugar" class="form-control form-control-sm" placeholder="110" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Solunum</label>
+                            <input type="number" id="vResp" class="form-control form-control-sm" placeholder="16" required>
+                        </div>
+                        <div class="col-12 mt-3">
+                            <button type="button" onclick="saveNewVital()" class="btn btn-sm btn-success w-100 fw-bold">Ölçüm Değerlerini Kaydet</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let waitingPatients = [
+            { id: 101, name: "Ahmet Yılmaz", diagnosis: "Solunum Sıkıntısı (KOAH)", serviceName: "1. Basamak YB", doctor: "Doç. Dr. Semih Göl" },
+            { id: 102, name: "Fatma Çelik", diagnosis: "Çoklu Organ Travması", serviceName: "3. Basamak YB", doctor: "Op. Dr. Elif Yılmaz" },
+            { id: 103, name: "Sami Öztürk", diagnosis: "Post-Op Yakın Takip", serviceName: "2. Basamak YB", doctor: "Uzm. Dr. Kemal Arslan" }
+        ];
+
+        let beds = [
+            { id: 1, clinic: "basamak1", bedNo: "Yatak 1A", isOccupied: true, patientName: "Hasan Kaya", doctor: "Op. Dr. Elif Yılmaz" },
+            { id: 2, clinic: "basamak1", bedNo: "Yatak 1B", isOccupied: false, patientName: "", doctor: "" },
+            { id: 3, clinic: "basamak1", bedNo: "Yatak 1C", isOccupied: false, patientName: "", doctor: "" },
+            { id: 4, clinic: "basamak2", bedNo: "Yatak 2A", isOccupied: true, patientName: "Süleyman Demir", doctor: "Doç. Dr. Semih Göl" },
+            { id: 5, clinic: "basamak2", bedNo: "Yatak 2B", isOccupied: false, patientName: "", doctor: "" },
+            { id: 6, clinic: "basamak3", bedNo: "Yatak 3A", isOccupied: true, patientName: "Zeynep Aydın", doctor: "Doç. Dr. Semih Göl" },
+            { id: 7, clinic: "basamak3", bedNo: "Yatak 3B", isOccupied: false, patientName: "", doctor: "" }
+        ];
+
+        // Göstermelik 2-3 Saatlik Mock Veri Havuzu
+        let patientVitals = {
+            "Hasan Kaya": [
+                { time: "09:00", bp: "120/75", pulse: 78, sugar: 95, resp: 16 },
+                { time: "10:00", bp: "125/80", pulse: 82, sugar: 110, resp: 18 },
+                { time: "11:00", bp: "118/72", pulse: 75, sugar: 102, resp: 15 }
+            ],
+            "Süleyman Demir": [
+                { time: "09:00", bp: "140/90", pulse: 90, sugar: 140, resp: 20 },
+                { time: "10:00", bp: "135/85", pulse: 88, sugar: 135, resp: 19 }
+            ],
+            "Zeynep Aydın": [
+                { time: "09:00", bp: "110/60", pulse: 65, sugar: 88, resp: 14 },
+                { time: "10:00", bp: "105/62", pulse: 62, sugar: 90, resp: 14 },
+                { time: "11:00", bp: "112/65", pulse: 68, sugar: 92, resp: 15 }
+            ]
+        };
+
+        let currentTrackingPatient = "";
+
+        document.addEventListener("DOMContentLoaded", () => { renderModule(); });
+
+        function showToast(msg) {
+            const toast = document.getElementById("hbysToast");
+            document.getElementById("toastMessage").textContent = msg;
+            toast.style.display = "flex";
+            setTimeout(() => { toast.style.display = "none"; }, 3000);
+        }
+
+        function renderModule() {
+            const waitingContainer = document.getElementById("waitingForBedList");
+            waitingContainer.innerHTML = "";
+
+            if (waitingPatients.length === 0) {
+                waitingContainer.innerHTML = `<div class="alert alert-success text-center small">Yoğun bakım yatağı bekleyen hasta bulunmamaktadır.</div>`;
+            } else {
+                waitingPatients.forEach(p => {
+                    waitingContainer.innerHTML += `
+                            <div class="card p-3 border-start border-warning border-4 mb-3 bg-light">
+                                <h6 class="fw-bold m-0">${p.name}</h6>
+                                <small class="text-secondary d-block mt-1"><strong>Endikasyon:</strong> ${p.diagnosis}</small>
+                                <small class="text-muted d-block"><strong>Sorumlu Hekim:</strong> ${p.doctor}</small>
+                                <select id="select_bed_for_${p.id}" class="form-select form-select-sm mt-2">
+                                    <option value="">-- Uygun Basamak Yatağı Seçin --</option>
+                                    ${beds.filter(b => !b.isOccupied).map(b => `<option value="${b.id}">${b.bedNo} [${b.clinic.replace('basamak', '. Basamak')}]</option>`).join('')}
+                                </select>
+                                <button onclick="assignBed(${p.id})" class="btn btn-sm btn-dark w-100 mt-2 fw-bold">Yatağa Al ve Monitorize Et</button>
+                            </div>
+                        `;
+                });
+            }
+
+            document.getElementById("beds_basamak1").innerHTML = "";
+            document.getElementById("beds_basamak2").innerHTML = "";
+            document.getElementById("beds_basamak3").innerHTML = "";
+
+            beds.forEach(b => {
+                const targetContainer = document.getElementById(`beds_${b.clinic}`);
+                if (!targetContainer) return;
+
+                targetContainer.innerHTML += b.isOccupied ? `
+                        <div class="col-md-6">
+                            <div class="bed-box bed-occupied shadow-sm">
+                                <div class="d-flex justify-content-between">
+                                    <span class="fw-bold text-danger"><i class="bi bi-heart-pulse-fill"></i> ${b.bedNo}</span>
+                                    <span class="badge bg-danger">KRİTİK TAKİP</span>
+                                </div>
+                                <div class="mt-2 text-start fs-6 fw-semibold text-dark">${b.patientName}</div>
+                                <div class="text-start text-muted small">Sorumlu: ${b.doctor}</div>
+                                <div class="row g-1 mt-2">
+                                    <div class="col-6">
+                                        <button onclick="openTrackingModal('${b.patientName}', '${b.bedNo}')" class="btn btn-xs btn-primary w-100 py-1 fw-bold" style="font-size:0.75rem"><i class="bi bi-file-medical"></i> Hasta Takibi</button>
+                                    </div>
+                                    <div class="col-6">
+                                        <button onclick="dischargePatient(${b.id})" class="btn btn-xs btn-outline-danger w-100 py-1 fw-bold" style="font-size:0.75rem">Klinik Çıkış</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    ` : `
+                        <div class="col-md-6">
+                            <div class="bed-box bed-empty shadow-sm">
+                                <div class="d-flex justify-content-between">
+                                    <span class="fw-bold text-success"><i class="bi bi-shield-check"></i> ${b.bedNo}</span>
+                                    <span class="badge bg-success">YATAK BOŞ</span>
+                                </div>
+                                <div class="my-3 text-muted small text-center">Hasta Kabulüne Hazır</div>
+                            </div>
+                        </div>
+                    `;
+            });
+        }
+
+        function openTrackingModal(patientName, bedNo) {
+            currentTrackingPatient = patientName;
+            document.getElementById("modalPatientName").textContent = patientName;
+            document.getElementById("modalBedNo").textContent = bedNo;
+
+            // Saat kutusuna otomatik o anki saati göstermelik yazalım
+            const now = new Date();
+            document.getElementById("vTime").value = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+            renderVitalTable();
+
+            // Modal'ı tetikle
+            const myModal = new bootstrap.Modal(document.getElementById('patientTrackingModal'));
+            myModal.show();
+        }
+
+        function renderVitalTable() {
+            const tbody = document.getElementById("vitalTableBody");
+            tbody.innerHTML = "";
+
+            const vitals = patientVitals[currentTrackingPatient] || [];
+            if (vitals.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="text-muted">Kayıtlı vital bulgu bulunmuyor.</td></tr>`;
+            } else {
+                vitals.forEach(v => {
+                    tbody.innerHTML += `
+                            <tr>
+                                <td class="fw-bold text-secondary">${v.time}</td>
+                                <td><span class="badge bg-info text-dark">${v.bp}</span></td>
+                                <td><span class="badge bg-danger">${v.pulse}</span></td>
+                                <td><span class="badge bg-warning text-dark">${v.sugar}</span></td>
+                                <td><span class="badge bg-success">${v.resp}</span></td>
+                            </tr>
+                        `;
+                });
+            }
+        }
+
+        function saveNewVital() {
+            const time = document.getElementById("vTime").value.trim();
+            const bp = document.getElementById("vBlood").value.trim();
+            const pulse = parseInt(document.getElementById("vPulse").value);
+            const sugar = parseInt(document.getElementById("vSugar").value);
+            const resp = parseInt(document.getElementById("vResp").value);
+
+            if (!time || !bp || !pulse || !sugar || !resp) {
+                alert("Lütfen tüm alanları eksiksiz doldurunuz.");
+                return;
+            }
+
+            if (!patientVitals[currentTrackingPatient]) {
+                patientVitals[currentTrackingPatient] = [];
+            }
+
+            patientVitals[currentTrackingPatient].push({ time, bp, pulse, sugar, resp });
+
+            renderVitalTable();
+            showToast(`${currentTrackingPatient} için saat ${time} vitalleri kaydedildi.`);
+
+            // Formu temizle
+            document.getElementById("vBlood").value = "";
+            document.getElementById("vPulse").value = "";
+            document.getElementById("vSugar").value = "";
+            document.getElementById("vResp").value = "";
+        }
+
+        function assignBed(patientId) {
+            const selectEl = document.getElementById(`select_bed_for_${patientId}`);
+            const bedId = parseInt(selectEl.value);
+            if (!bedId) { alert("Lütfen hastanın durumuna uygun bir yatak seçiniz."); return; }
+
+            const patient = waitingPatients.find(p => p.id === patientId);
+            const bed = beds.find(b => b.id === bedId);
+
+            if (patient && bed) {
+                bed.isOccupied = true; bed.patientName = patient.name; bed.doctor = patient.doctor;
+                patientVitals[patient.name] = [
+                    { time: "12:00", bp: "120/80", pulse: 80, sugar: 100, resp: 16 }
+                ]; // Yeni yatan hastaya başlangıç vitalleri ata
+                waitingPatients = waitingPatients.filter(p => p.id !== patientId);
+                renderModule(); showToast(`${patient.name} yoğun bakım ünitesine nakledildi.`);
+            }
+        }
+
+        function dischargePatient(bedId) {
+            const bed = beds.find(b => b.id === bedId);
+            if (bed) {
+                const name = bed.patientName; bed.isOccupied = false; bed.patientName = ""; bed.doctor = "";
+                renderModule(); showToast(`${name} yoğun bakımdan sevk edildi.`);
+            }
+        }
+    </script>
+</body>
+</html>

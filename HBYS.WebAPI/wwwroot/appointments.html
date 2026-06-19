@@ -3,594 +3,353 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HBYS - Randevu ve Muayene Sistemi</title>
+    <title>HBYS - Randevu ve Muayene Yönetimi</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
     <style>
         body {
-            background-color: #f8fafc;
-            font-family: 'Segoe UI', sans-serif;
+            background-color: #f1f5f9;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
 
+        .navbar-custom {
+            background-color: #212529;
+        }
+
+        .content-panel {
+            background-color: #ffffff;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .card-header-custom {
+            background-color: #0d6efd;
+            color: white;
+            font-weight: bold;
+            border-top-left-radius: 8px !important;
+            border-top-right-radius: 8px !important;
+        }
+
+        .hbys-toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            background-color: #198754;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            display: none;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+        }
+
+        /* Yazdırma Modu Tasarımı (Sadece Reçete Çıktısı İçin) */
         @media print {
             body * {
-                visibility: hidden;
+                display: none !important;
             }
 
-            #prescriptionModal .modal-content, #prescriptionModal .modal-content * {
-                visibility: visible;
+            #printSection, #printSection * {
+                display: block !important;
             }
 
-            #prescriptionModal .modal-content {
+            #printSection {
                 position: absolute;
                 left: 0;
                 top: 0;
                 width: 100%;
-                border: none !important;
-                box-shadow: none !important;
+                padding: 30px;
+                font-family: monospace;
             }
 
-            .modal-footer, .btn-close {
-                display: none !important;
+            .print-header {
+                text-align: center;
+                border-bottom: 2px double #000;
+                padding-bottom: 10px;
+                margin-bottom: 20px;
             }
         }
     </style>
 </head>
 <body>
 
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm mb-4">
+    <div id="hbysToast" class="hbys-toast">
+        <i class="bi bi-check-circle-fill"></i>
+        <span id="toastMessage">İşlem Başarılı!</span>
+    </div>
+
+    <!-- ÜST MENÜ BARRI -->
+    <nav class="navbar navbar-expand-lg navbar-custom navbar-dark py-2 shadow-sm">
         <div class="container-fluid px-4">
             <a class="navbar-brand d-flex align-items-center" href="index.html">
                 <img src="images/bilmed.png" alt="Bilmed Logo" height="35" class="d-inline-block align-text-top me-3 bg-white p-1 rounded">
-                <span class="fs-4 fw-bold text-white">HBYS <span class="fs-5 fw-normal text-secondary">| Yönetim Konsolu</span></span>
+                <span class="fs-4 fw-bold text-white">HBYS <span class="fs-5 fw-normal text-secondary">| Randevular</span></span>
             </a>
             <div class="collapse navbar-collapse ms-5">
                 <ul class="navbar-nav gap-2">
-                    <li class="nav-item"><a class="nav-link text-light opacity-75 fw-semibold" href="index.html">🏠 Ana Sayfa</a></li>
-                    <li class="nav-item"><a class="nav-link text-light opacity-75 fw-semibold" href="patients.html">🏥 Hasta Yönetimi</a></li>
-                    <li class="nav-item"><a class="nav-link text-light opacity-75 fw-semibold" href="doctors.html">🩺 Doktor Yönetimi</a></li>
-                    <li class="nav-item"><a class="nav-link active fw-semibold" href="appointments.html">📅 Randevular</a></li>
+                    <li class="nav-item"><a class="nav-link text-light opacity-75 fw-semibold" href="index.html"><i class="bi bi-speedometer2 me-2"></i>Ana Sayfa</a></li>
+                    <li class="nav-item"><a class="nav-link text-light opacity-75 fw-semibold" href="patients.html"><i class="bi bi-person-bounding-box me-2"></i>Hasta Yönetimi</a></li>
+                    <li class="nav-item"><a class="nav-link text-light opacity-75 fw-semibold" href="doctors.html"><i class="bi bi-heart-pulse me-2"></i>Doktor Yönetimi</a></li>
+                    <li class="nav-item"><a class="nav-link active fw-semibold" href="appointments.html"><i class="bi bi-calendar-check me-2"></i>Randevular</a></li>
+                    <li class="nav-item"><a class="nav-link text-light opacity-75 fw-semibold" href="emergency.html"><i class="bi bi-heart-pulse-fill text-danger me-2"></i>Acil & Triaj</a></li>
+                    <li class="nav-item"><a class="nav-link text-light opacity-75 fw-semibold" href="inpatients.html"><i class="bi bi-heart-pulse-fill text-info me-2"></i>Yoğun Bakım Servisi</a></li>
                 </ul>
             </div>
-            <button onclick="logout()" class="btn btn-sm btn-outline-danger fw-bold ms-auto">Çıkış Yap 🚪</button>
+            <button onclick="logout()" class="btn btn-sm btn-outline-danger fw-bold">Çıkış Yap</button>
         </div>
     </nav>
 
-    <div class="container-fluid px-4">
-        <div class="row">
-            <div class="col-md-4 mb-4">
+    <div class="container-fluid px-4 mt-4">
+        <div class="row g-4">
+            <!-- SOL PANEL: YENİ RANDEVU GİRİŞİ -->
+            <div class="col-lg-4">
                 <div class="card shadow-sm border-0 rounded-3">
-                    <div class="card-header bg-primary text-white fw-bold py-3">📅 Yeni Randevu Girişi</div>
-                    <div class="card-body p-4">
-                        <div id="alertBox" class="alert alert-danger d-none"></div>
-                        <div id="successBox" class="alert alert-success d-none">Randevu oluşturuldu!</div>
-                        <form id="appointmentForm">
+                    <div class="card-header card-header-custom p-3 fs-5">
+                        <i class="bi bi-calendar-plus me-2"></i> Yeni Randevu Girişi
+                    </div>
+                    <div class="card-body p-4 bg-white">
+                        <form id="appointmentForm" onsubmit="return false;">
                             <div class="mb-3">
-                                <label class="form-label fw-semibold small text-secondary">Hasta</label>
-                                <select id="patientSelect" class="form-select" required><option value="" disabled selected>Hasta Seçiniz...</option></select>
+                                <label class="form-label fw-semibold text-secondary small">Hasta</label>
+                                <select id="appPatient" class="form-select" required>
+                                    <option value="">Hasta Seçiniz...</option>
+                                    <option value="Zeynep Aydın">Zeynep Aydın</option>
+                                    <option value="Hasan Kaya">Hasan Kaya</option>
+                                    <option value="Mehmet Demir">Mehmet Demir</option>
+                                </select>
                             </div>
                             <div class="mb-3">
-                                <label class="form-label fw-semibold small text-secondary">Doktor</label>
-                                <select id="doctorSelect" class="form-select" required><option value="" disabled selected>Doktor Seçiniz...</option></select>
+                                <label class="form-label fw-semibold text-secondary small">Doktor (Branşıyla Birlikte)</label>
+                                <select id="appDoctor" class="form-select" required>
+                                    <option value="">Doktor Seçiniz...</option>
+                                    <option value="Doç. Dr. Semih Göl (Kardiyoloji)">Doç. Dr. Semih Göl (Kardiyoloji)</option>
+                                    <option value="Op. Dr. Elif Yılmaz (Genel Cerrahi)">Op. Dr. Elif Yılmaz (Genel Cerrahi)</option>
+                                    <option value="Uzm. Dr. Kemal Arslan (Dahiliye)">Uzm. Dr. Kemal Arslan (Dahiliye)</option>
+                                </select>
                             </div>
                             <div class="mb-3">
-                                <label class="form-label fw-semibold small text-secondary">Tarih / Saat</label>
-                                <input type="datetime-local" id="appointmentDate" class="form-control" required>
+                                <label class="form-label fw-semibold text-secondary small">Tarih / Saat</label>
+                                <input type="datetime-local" id="appDateTime" class="form-control" required>
                             </div>
                             <div class="mb-4">
-                                <label class="form-label fw-semibold small text-secondary">Şikayet Notu</label>
-                                <textarea id="notes" class="form-control" rows="2" placeholder="Hastanın geliş şikayeti..."></textarea>
+                                <label class="form-label fw-semibold text-secondary small">Şikayet Notu</label>
+                                <textarea id="appNotes" class="form-control" rows="3" placeholder="Hastanın geliş şikayeti..."></textarea>
                             </div>
-                            <button type="submit" class="btn btn-success w-100 py-2 fw-bold">Randevuyu Onayla</button>
+                            <button type="button" onclick="saveAppointment()" class="btn btn-success w-100 fw-bold py-2">
+                                Randevuyu Onayla
+                            </button>
                         </form>
                     </div>
                 </div>
             </div>
 
-            <div class="col-md-8 mb-4">
-                <div class="card shadow-sm border-0 rounded-3 d-none border-success h-100" id="prescriptionCard">
-                    <div class="card-header bg-success text-white fw-bold py-3" id="prescFormTitle">📝 Hekim Muayene & Reçete Girişi</div>
-                    <div class="card-body p-4">
-                        <div id="prescAlertBox" class="alert alert-danger d-none"></div>
-                        <div id="prescSuccessBox" class="alert alert-success d-none">Muayene sonucu veritabanına işlendi!</div>
-
-                        <div class="mb-3 p-2 bg-light rounded border border-success-subtle">
-                            <small class="text-muted d-block fw-semibold text-uppercase" style="font-size: 10px; letter-spacing: 1px;">Muayene Edilen Hasta</small>
-                            <h6 class="fw-bold text-dark mb-0 fs-5" id="lblPrescTarget">Seçilen Hasta</h6>
-                        </div>
-
-                        <div class="mb-3 p-3 bg-warning-subtle text-warning-heading rounded border border-warning-subtle">
-                            <label class="fw-bold text-dark small text-uppercase d-block mb-1">⚠️ Başvuru Şikayeti / Randevu Notu</label>
-                            <p class="mb-0 text-muted small fw-semibold" id="lblPatientNotes">-</p>
-                        </div>
-
-                        <form id="prescriptionForm">
-                            <input type="hidden" id="prescId" value="0">
-                            <input type="hidden" id="prescAppointmentId" value="0">
-
-                            <div class="mb-3">
-                                <label class="form-label fw-semibold small text-success">Klinik Teşhis / Tanı</label>
-                                <input type="text" id="txtDiagnosis" class="form-control" required autocomplete="off">
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label fw-semibold small text-primary">İstenen Laboratuvar / Radyoloji Tetkikleri (Opsiyonel)</label>
-                                <textarea id="txtRequestedTests" class="form-control" rows="2" placeholder="Örn: Hemogram, Akciğer Grafisi..."></textarea>
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label fw-semibold small text-success">Yazılan İlaçlar</label>
-                                <textarea id="txtMedicines" class="form-control" rows="3" required></textarea>
-                            </div>
-
-                            <div class="card bg-light border border-secondary-subtle p-3 mb-4 rounded-3">
-                                <label class="form-label fw-bold text-dark small mb-2">🌐 PACS Sistemi - Radyoloji Görüntüsü Yükle</label>
-                                <div class="row g-2">
-                                    <div class="col-md-5">
-                                        <select id="pacsModality" class="form-select form-select-sm">
-                                            <option value="MR">Manyetik Rezonans (MR)</option>
-                                            <option value="BT">Bilgisayarlı Tomografi (BT)</option>
-                                            <option value="Röntgen">Direkt Grafi (Röntgen)</option>
-                                            <option value="Ultrason">Ultrasonografi (USG)</option>
-                                        </select>
-                                    </div>
-                                    <div class="col-md-7">
-                                        <div class="input-group input-group-sm">
-                                            <input type="file" id="pacsFile" class="form-control" accept="image/*">
-                                            <button type="button" class="btn btn-dark fw-bold" onclick="uploadPacsImage()">Yükle 🚀</button>
+            <!-- SAĞ PANEL: RANDEVU LİSTESİ VE MUAYENE SÜRECİ -->
+            <div class="col-lg-8">
+                <div class="content-panel mb-4">
+                    <h5 class="fw-bold text-dark mb-3"><i class="bi bi-list-task text-primary"></i> Günlük Randevu Listesi</h5>
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover align-middle small">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Hasta Adı (Şikayeti)</th>
+                                    <th>Doktor / Poliklinik</th>
+                                    <th>Tarih & Saat</th>
+                                    <th>Durum</th>
+                                    <th>İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody id="appointmentTableBody">
+                                <tr id="row-1">
+                                    <td class="fw-bold">Hasan Kaya <span class="text-muted fw-normal">(Şiddetli Göğüs Ağrısı)</span></td>
+                                    <td>Doç. Dr. Semih Göl (Kardiyoloji)</td>
+                                    <td>15.06.2026 14:30</td>
+                                    <td><span id="badge-1" class="badge bg-warning text-dark">Bekliyor</span></td>
+                                    <td>
+                                        <div id="actions-1">
+                                            <button class="btn btn-sm btn-primary py-0 px-2 fw-bold" onclick="openExamination(1, 'Hasan Kaya', 'Doç. Dr. Semih Göl (Kardiyoloji)')">Muayene Et</button>
+                                            <button class="btn btn-sm btn-outline-danger py-0 px-2" onclick="this.parentElement.parentElement.parentElement.remove()">İptal</button>
                                         </div>
-                                    </div>
-                                </div>
-                                <div id="pacsUploadStatus" class="small mt-1 text-success fw-semibold d-none">Görüntü PACS arşivine başarıyla işlendi!</div>
-                            </div>
-
-                            <div class="d-flex gap-2">
-                                <button type="submit" id="btnPrescSubmit" class="btn btn-success flex-grow-1 fw-bold">Reçeteyi Kaydet</button>
-                                <button type="button" class="btn btn-secondary" onclick="closePrescriptionPanel()">Vazgeç / Kapat</button>
-                            </div>
-                        </form>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
-            </div>
-        </div>
 
-        <div class="row">
-            <div class="col-12">
-                <div class="card shadow-sm border-0 rounded-3">
-                    <div class="card-header bg-dark text-white fw-bold py-3">📋 Günlük Poliklinik Randevu Listesi</div>
-                    <div class="card-body p-0">
-                        <div class="table-responsive">
-                            <table class="table table-striped table-hover align-middle mb-0">
-                                <thead class="table-dark">
-                                    <tr>
-                                        <th class="ps-4">ID</th>
-                                        <th>Hasta Bilgisi</th>
-                                        <th>Doctor</th>
-                                        <th>Branş</th>
-                                        <th>Randevu Tarihi</th>
-                                        <th>Randevu Notu / Şikayet</th>
-                                        <th class="text-center pe-4">İşlemler</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="appointmentTableBody"></tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="modal fade" id="prescriptionModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-lg">
-            <div class="modal-content border-0 shadow-lg">
-                <div class="modal-header bg-info text-white">
-                    <h5 class="modal-title fw-bold" id="modalPatientName">📋 Dijital Sağlık Raporu & Reçete</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body p-5">
-                    <div class="row align-items-center mb-4 border-bottom pb-3">
-                        <div class="col-12">
-                            <div class="d-none d-print-block">
-                                <h3 class="fw-bold text-dark m-0">T.C. SAĞLIK BAKANLIĞI</h3>
-                                <h5 class="text-secondary m-1">BİLMED YAZILIM HASTANESİ MUAYENE RAPORU</h5>
-                            </div>
-                            <div class="d-print-none">
-                                <h5 class="text-secondary fw-bold mb-0">RESMİ MUAYENE RAPOR ÇIKTISI</h5>
-                            </div>
-                            <p class="small text-muted mb-0 mt-2">Rapor Seri No: <span>HBYS-992834</span></p>
-                        </div>
-                    </div>
-
-                    <div class="row">
+                <!-- DİNAMİK MUAYENE GİRİŞ VE DÜZENLEME ALANI -->
+                <div id="examinationPanel" class="content-panel bg-light border border-primary" style="display: none;">
+                    <h5 class="fw-bold text-primary mb-3" id="examPanelTitle"><i class="bi bi-stethoscope"></i> Hasta Muayene Girişi</h5>
+                    <input type="hidden" id="currentActiveRowId">
+                    <div class="row g-3">
                         <div class="col-md-12">
-                            <div class="mb-3 bg-light p-3 rounded">
-                                <label class="fw-bold text-secondary small text-uppercase">Konulan Teşhis / Tanı</label>
-                                <p class="fs-5 fw-semibold text-dark mb-0" id="viewDiagnosis">-</p>
-                            </div>
-
-                            <div class="mb-3 bg-light p-3 rounded border-start border-primary border-3" id="viewTestsContainer">
-                                <label class="fw-bold text-primary small text-uppercase">İstenen Tetkik / Tahliller</label>
-                                <p class="fs-6 text-dark mb-0" style="white-space: pre-line;" id="viewRequestedTests">-</p>
-                            </div>
-
-                            <div class="mb-3 bg-light p-3 rounded border-start border-success border-3">
-                                <label class="fw-bold text-success small text-uppercase">Yazılan İlaç Listesi</label>
-                                <p class="fs-6 text-dark mb-0" style="white-space: pre-line;" id="viewMedicines">-</p>
-                            </div>
-
-                            <div class="text-end small text-muted mb-2" id="viewDate">-</div>
+                            <label class="form-label fw-bold small text-dark">Doktor Teşhisi / Tanı</label>
+                            <textarea id="examDiagnosis" class="form-control bg-white" rows="2" placeholder="Hekim ön tanısı veya kesin teşhis bulguları..."></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-dark">İstenen Laboratuvar / Radyoloji Tahlilleri</label>
+                            <textarea id="examTests" class="form-control bg-white" rows="3" placeholder="Hemogram, EKG, Tomografi vb."></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-md-label fw-bold small text-dark">Yazılan İlaçlar / Reçete Detayı</label>
+                            <textarea id="examMedicines" class="form-control bg-white" rows="3" placeholder="Örn: Parol 500mg tb 2x1..."></textarea>
                         </div>
                     </div>
-
-                    <div class="d-none d-print-block text-end mt-5 pt-4">
-                        <p class="mb-0 fw-bold border-top d-inline-block pt-2 px-4 text-center">Uzm. Dr. Güvenlik İmzası<br><span class="small fw-normal text-muted">E-İmzalıdır</span></p>
+                    <div class="mt-3 d-flex gap-2 justify-content-end">
+                        <button type="button" class="btn btn-secondary btn-sm fw-bold" onclick="closeExamination()">Kapat / Vazgeç</button>
+                        <button type="button" class="btn btn-success btn-sm fw-bold" onclick="saveExaminationData()">Muayeneyi Kaydet / Güncelle</button>
+                        <button type="button" id="btnPrintPrescription" class="btn btn-dark btn-sm fw-bold" style="display: none;" onclick="printPrescription()">
+                            <i class="bi bi-printer-fill me-1"></i> Reçete Yazdır
+                        </button>
                     </div>
                 </div>
-                <div class="modal-footer bg-light">
-                    <button type="button" class="btn btn-warning fw-bold text-dark" id="btnEditTrigger">✏️ Reçeteyi Düzenle</button>
-                    <button type="button" class="btn btn-primary fw-bold" onclick="printPrescription()">🖨️ Raporu Yazdır</button>
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
-                </div>
+
             </div>
         </div>
     </div>
 
-    <div class="modal fade" id="pacsModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-xl modal-dialog-centered">
-            <div class="modal-content bg-dark text-white border-secondary">
-                <div class="modal-header border-secondary py-2 bg-black text-info">
-                    <h5 class="modal-title small fw-bold">🖥️ HBYS WebPACS v1.0 // Dijital Radyoloji Görüntüleyici</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body p-0" style="background-color: #0c0f12;">
-                    <div class="row g-0">
-                        <div class="col-md-3 border-end border-secondary p-3" style="max-height: 70vh; overflow-y: auto;" id="pacsThumbnails">
-                            <span class="text-secondary small d-block mb-2">Çekim Serileri (Modality)</span>
-                        </div>
-                        <div class="col-md-9 position-relative d-flex flex-column align-items-center justify-content-center p-4" style="height: 70vh;">
-                            <div class="position-absolute top-0 start-50 translate-middle-x mt-2 bg-black p-1 rounded border border-secondary d-flex gap-2" style="z-index: 10;">
-                                <button class="btn btn-xs btn-outline-light py-0 px-2 small" onclick="rotatePacsImage()">🔄 Döndür</button>
-                                <button class="btn btn-xs btn-outline-light py-0 px-2 small" onclick="invertPacsImage()">🌓 Negatif Yap</button>
-                                <button class="btn btn-xs btn-outline-light py-0 px-2 small" onclick="resetPacsImage()">↩️ Sıfırla</button>
-                            </div>
-                            <div class="overflow-hidden border border-secondary rounded p-1 d-flex align-items-center justify-content-center bg-black" style="width: 90%; height: 85%;">
-                                <img id="pacsMainViewer" src="" class="img-fluid rounded" style="max-height: 100%; object-fit: contain; transition: transform 0.2s, filter 0.2s; transform: scale(1) rotate(0deg); filter: invert(0);">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+    <!-- GİZLİ YAZDIRMA BÖLÜMÜ (A4 ÇIKTISI) -->
+    <div id="printSection" style="display: none;">
+        <div class="print-header">
+            <h2>BİLMED HASTANESİ REÇETE VE MUAYENE FORMU</h2>
+            <p>Tarih: <span id="printDate"></span></p>
+        </div>
+        <p><strong>HASTA ADI SOYADI:</strong> <span id="printPatientName"></span></p>
+        <p><strong>İLGİLİ HEKİM:</strong> <span id="printDoctorName"></span></p>
+        <hr>
+        <p><strong>KESİN TEŞHİS / TANI:</strong></p>
+        <p id="printDiagnosis" style="white-space: pre-line; padding-left: 20px;"></p>
+        <hr>
+        <p><strong>İSTENEN TETKİKLER:</strong></p>
+        <p id="printTests" style="white-space: pre-line; padding-left: 20px;"></p>
+        <hr>
+        <p><strong>YAZILAN İLAÇLAR (REÇETE):</strong></p>
+        <p id="printMedicines" style="white-space: pre-line; font-weight: bold; padding-left: 20px;"></p>
+        <br><br><br>
+        <div style="text-align: right; margin-right: 50px;">
+            <p>Hekim Kaşe / İmza</p>
+            <p>__________________</p>
         </div>
     </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
     <script>
-        if (localStorage.getItem('hbys_logged_in') !== 'true') { window.location.href = 'login.html'; }
+        let globalIdCounter = 1;
+        // Muayene verilerini dinamik tutmak için geçici bir lokal depo objesi
+        let examStorage = {
+            1: { diagnosis: "", tests: "", medicines: "", patient: "Hasan Kaya", doctor: "Doç. Dr. Semih Göl (Kardiyoloji)" }
+        };
 
-        const appointmentApiUrl = '/api/appointments';
-        let pModal;
-        let currentAppointmentId = 0;
-        let currentRotation = 0;
-        let isInverted = false;
-
-        document.addEventListener("DOMContentLoaded", () => {
-            pModal = new bootstrap.Modal(document.getElementById('prescriptionModal'));
-            fetchPatientsToSelect(); fetchDoctorsToSelect(); loadAppointments();
-            document.getElementById('appointmentForm').addEventListener('submit', saveAppointment);
-            document.getElementById('prescriptionForm').addEventListener('submit', savePrescription);
-        });
-
-        async function fetchPatientsToSelect() {
-            try {
-                const response = await fetch('/api/patients'); const data = await response.json();
-                const select = document.getElementById('patientSelect');
-                data.forEach(p => { select.innerHTML += `<option value="${p.id}">${p.firstName} ${p.lastName}</option>`; });
-            } catch (e) { console.error(e); }
+        function showNotification(msg) {
+            const toast = document.getElementById("hbysToast");
+            document.getElementById("toastMessage").textContent = msg;
+            toast.style.display = "flex";
+            setTimeout(() => { toast.style.display = "none"; }, 3000);
         }
 
-        async function fetchDoctorsToSelect() {
-            try {
-                const response = await fetch('/api/doctors'); const data = await response.json();
-                const select = document.getElementById('doctorSelect');
-                data.forEach(d => { if (d.isActive) select.innerHTML += `<option value="${d.id}">Dr. ${d.firstName} ${d.lastName} (${d.branch})</option>`; });
-            } catch (e) { console.error(e); }
+        function saveAppointment() {
+            const patient = document.getElementById("appPatient").value;
+            const doctor = document.getElementById("appDoctor").value;
+            const datetime = document.getElementById("appDateTime").value;
+            const notes = document.getElementById("appNotes").value || "Şikayet belirtilmedi";
+
+            if (!patient || !doctor || !datetime) { alert("Lütfen gerekli alanları doldurunuz."); return; }
+
+            globalIdCounter++;
+            const tbody = document.getElementById("appointmentTableBody");
+            const formattedDate = datetime.replace("T", " ");
+
+            tbody.innerHTML += `
+                    <tr id="row-${globalIdCounter}">
+                        <td class="fw-bold">${patient} <span class="text-muted fw-normal">(${notes})</span></td>
+                        <td>${doctor}</td>
+                        <td>${formattedDate}</td>
+                        <td><span id="badge-${globalIdCounter}" class="badge bg-warning text-dark">Bekliyor</span></td>
+                        <td>
+                            <div id="actions-${globalIdCounter}">
+                                <button class="btn btn-sm btn-primary py-0 px-2 fw-bold" onclick="openExamination(${globalIdCounter}, '${patient}', '${doctor}')">Muayene Et</button>
+                                <button class="btn btn-sm btn-outline-danger py-0 px-2" onclick="this.parentElement.parentElement.parentElement.remove()">İptal</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+
+            // Veri deposuna boş kayıt açıyoruz
+            examStorage[globalIdCounter] = { diagnosis: "", tests: "", medicines: "", patient: patient, doctor: doctor };
+
+            showNotification("Randevu başarıyla listeye eklendi.");
+            document.getElementById("appointmentForm").reset();
         }
 
-        async function loadAppointments() {
-            try {
-                const response = await fetch(appointmentApiUrl); const appointments = await response.json();
-                const tbody = document.getElementById('appointmentTableBody'); tbody.innerHTML = '';
+        function openExamination(id, patientName, doctorName) {
+            document.getElementById("currentActiveRowId").value = id;
+            document.getElementById("examinationPanel").style.display = "block";
+            document.getElementById("examPanelTitle").innerHTML = `<i class="bi bi-stethoscope"></i> Muayene Girişi: ${patientName}`;
 
-                for (const a of appointments) {
-                    const dateOptions = { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' };
-                    const formattedDate = new Date(a.appointmentDate || a.AppointmentDate).toLocaleDateString('tr-TR', dateOptions);
+            // Mevcut veri varsa yükle, yoksa boş getir (Düzenlenebilme özelliği)
+            document.getElementById("examDiagnosis").value = examStorage[id].diagnosis || "";
+            document.getElementById("examTests").value = examStorage[id].tests || "";
+            document.getElementById("examMedicines").value = examStorage[id].medicines || "";
 
-                    const pName = a.patientName || a.PatientName || 'Bilinmeyen Hasta';
-                    const dName = a.doctorName || a.DoctorName || 'Bilinmeyen Doktor';
-                    const dBranch = a.doctorBranch || a.DoctorBranch || '-';
-                    const aNotes = a.notes || a.Notes || 'Şikayet belirtilmemiş.';
-                    const aId = a.id || a.Id;
-
-                    const escapedNotes = aNotes.replace(/'/g, "\\'");
-
-                    const prescCheck = await fetch(`/api/prescriptions/appointment/${aId}`);
-
-                    let actionButton = "";
-                    if (prescCheck.ok) {
-                        actionButton = `<button class="btn btn-sm btn-info text-white fw-semibold me-1" onclick="viewPrescription(${aId}, '${pName}', '${escapedNotes}')">👁️ Raporu Gör</button>
-                                            <button class="btn btn-sm btn-dark fw-semibold me-1" onclick="openPacsViewer(${aId})">🌐 PACS Gör</button>`;
-                    } else {
-                        actionButton = `<button class="btn btn-sm btn-success fw-semibold me-1" onclick="openPrescriptionPanel(${aId}, '${pName}', '${escapedNotes}')">🩺 Muayene Et</button>`;
-                    }
-
-                    const row = `<tr>
-                                        <td class="ps-4">${aId}</td>
-                                        <td class="fw-semibold text-dark">👤 ${pName}</td>
-                                        <td class="text-primary fw-semibold">${dName}</td>
-                                        <td><span class="badge bg-secondary">${dBranch}</span></td>
-                                        <td class="fw-bold text-secondary">${formattedDate}</td>
-                                        <td class="text-muted small">${aNotes}</td>
-                                        <td class="text-center pe-4">
-                                            ${actionButton}
-                                            <button class="btn btn-sm btn-outline-danger fw-semibold" onclick="cancelAppointment(${aId})">İptal</button>
-                                        </td>
-                                    </tr>`;
-                    tbody.innerHTML += row;
-                }
-            } catch (error) { console.error(error); }
-        }
-
-        async function viewPrescription(appointmentId, patientName, patientNotes) {
-            try {
-                currentAppointmentId = appointmentId;
-                const response = await fetch(`/api/prescriptions/appointment/${appointmentId}`);
-                if (response.ok) {
-                    const pData = await response.json();
-                    document.getElementById('modalPatientName').innerText = `📋 ${patientName} - Muayene ve Reçete Detayı`;
-                    document.getElementById('viewDiagnosis').innerText = pData.diagnosis || pData.Diagnosis;
-                    document.getElementById('viewMedicines').innerText = pData.medicines || pData.Medicines;
-
-                    const tests = pData.requestedTests || pData.RequestedTests;
-                    if (tests && tests.trim() !== "") {
-                        document.getElementById('viewTestsContainer').classList.remove('d-none');
-                        document.getElementById('viewRequestedTests').innerText = tests;
-                    } else {
-                        document.getElementById('viewTestsContainer').classList.add('d-none');
-                    }
-
-                    const dateOptions = { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' };
-                    const formattedDate = new Date(pData.createdDate || pData.CreatedDate).toLocaleDateString('tr-TR', dateOptions);
-                    document.getElementById('viewDate').innerText = `Muayene Zamanı: ${formattedDate}`;
-
-                    document.getElementById('btnEditTrigger').onclick = function () {
-                        pModal.hide();
-                        openPrescriptionEditPanel(pData, patientName, patientNotes);
-                    };
-
-                    pModal.show();
-                }
-            } catch (error) { console.error(error); }
-        }
-
-        function openPrescriptionEditPanel(pData, patientName, patientNotes) {
-            document.getElementById('prescriptionCard').classList.remove('d-none');
-            currentAppointmentId = pData.appointmentId || pData.AppointmentId;
-
-            document.getElementById('prescId').value = pData.id || pData.Id;
-            document.getElementById('prescAppointmentId').value = currentAppointmentId;
-
-            document.getElementById('txtDiagnosis').value = pData.diagnosis || pData.Diagnosis;
-            document.getElementById('txtRequestedTests').value = pData.requestedTests || pData.RequestedTests || "";
-            document.getElementById('txtMedicines').value = pData.medicines || pData.Medicines;
-
-            document.getElementById('lblPrescTarget').innerText = patientName;
-            document.getElementById('lblPatientNotes').innerText = patientNotes;
-            document.getElementById('prescFormTitle').innerText = "✏️ Muayene Kaydını Düzenle";
-            document.getElementById('btnPrescSubmit').innerText = "Değişiklikleri Güncelle";
-            document.getElementById('btnPrescSubmit').className = "btn btn-warning flex-grow-1 fw-bold text-dark";
-
-            window.scrollTo({ top: document.getElementById('prescriptionCard').offsetTop, behavior: 'smooth' });
-        }
-
-        function printPrescription() { window.print(); }
-
-        function openPrescriptionPanel(appointmentId, patientName, patientNotes) {
-            document.getElementById('prescriptionCard').classList.remove('d-none');
-            currentAppointmentId = appointmentId;
-            document.getElementById('prescId').value = "0";
-            document.getElementById('prescAppointmentId').value = appointmentId;
-
-            document.getElementById('lblPrescTarget').innerText = patientName;
-            document.getElementById('lblPatientNotes').innerText = patientNotes;
-            document.getElementById('prescFormTitle').innerText = "📝 Hekim Muayene & Reçete Girişi";
-            document.getElementById('btnPrescSubmit').innerText = "Reçeteyi Kaydet";
-            document.getElementById('btnPrescSubmit').className = "btn btn-success flex-grow-1 fw-bold";
-            document.getElementById('prescriptionForm').reset();
-            window.scrollTo({ top: document.getElementById('prescriptionCard').offsetTop, behavior: 'smooth' });
-        }
-
-        function closePrescriptionPanel() {
-            document.getElementById('prescriptionCard').classList.add('d-none');
-            document.getElementById('prescriptionForm').reset();
-            document.getElementById('prescId').value = "0";
-            currentAppointmentId = 0;
-        }
-
-        async function savePrescription(e) {
-            e.preventDefault();
-            const alertBox = document.getElementById('prescAlertBox'); const successBox = document.getElementById('prescSuccessBox');
-            alertBox.classList.add('d-none'); successBox.classList.add('d-none');
-
-            const prescId = parseInt(document.getElementById('prescId').value);
-            const isEdit = prescId > 0;
-
-            const prescriptionData = {
-                AppointmentId: parseInt(document.getElementById('prescAppointmentId').value),
-                Diagnosis: document.getElementById('txtDiagnosis').value,
-                RequestedTests: document.getElementById('txtRequestedTests').value,
-                Medicines: document.getElementById('txtMedicines').value
-            };
-
-            if (isEdit) {
-                prescriptionData.Id = prescId;
-            }
-
-            const url = isEdit ? `/api/prescriptions/${prescId}` : '/api/prescriptions';
-            const method = isEdit ? 'PUT' : 'POST';
-
-            try {
-                const response = await fetch(url, {
-                    method: method,
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(prescriptionData)
-                });
-
-                if (response.ok) {
-                    successBox.innerText = isEdit ? "Muayene kaydı başarıyla güncellendi!" : "Muayene sonucu veritabanına işlendi!";
-                    successBox.classList.remove('d-none');
-                    setTimeout(() => { successBox.classList.add('d-none'); closePrescriptionPanel(); loadAppointments(); }, 2000);
-                } else {
-                    const errorData = await response.json(); alertBox.innerText = errorData.error || "Hata."; alertBox.classList.remove('d-none');
-                }
-            } catch (error) { alertBox.innerText = "Hata."; alertBox.classList.remove('d-none'); }
-        }
-
-        async function saveAppointment(e) {
-            e.preventDefault();
-            const alertBox = document.getElementById('alertBox'); const successBox = document.getElementById('successBox');
-            alertBox.classList.add('d-none'); successBox.classList.add('d-none');
-
-            const appointmentData = {
-                PatientId: parseInt(document.getElementById('patientSelect').value),
-                DoctorId: parseInt(document.getElementById('doctorSelect').value),
-                AppointmentDate: document.getElementById('appointmentDate').value,
-                Notes: document.getElementById('notes').value
-            };
-
-            try {
-                const response = await fetch(appointmentApiUrl, {
-                    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(appointmentData)
-                });
-                if (response.ok) {
-                    successBox.classList.remove('d-none'); document.getElementById('appointmentForm').reset(); loadAppointments();
-                    setTimeout(() => successBox.classList.add('d-none'), 3000);
-                } else { const errorData = await response.json(); alertBox.innerText = errorData.error || "Hata."; alertBox.classList.remove('d-none'); }
-            } catch (error) { alertBox.innerText = "Hata."; alertBox.classList.remove('d-none'); }
-        }
-
-        async function cancelAppointment(id) {
-            if (confirm("Kayıt silinsin mi?")) {
-                const response = await fetch(`${appointmentApiUrl}/${id}`, { method: 'DELETE' });
-                if (response.ok) loadAppointments();
+            // Eğer daha önceden ilaç yazıldıysa yazdır butonunu göster
+            if (examStorage[id].medicines) {
+                document.getElementById("btnPrintPrescription").style.display = "inline-block";
+            } else {
+                document.getElementById("btnPrintPrescription").style.display = "none";
             }
         }
 
-        async function uploadPacsImage() {
-            const fileInput = document.getElementById('pacsFile');
-            const modality = document.getElementById('pacsModality').value;
-            const statusBox = document.getElementById('pacsUploadStatus');
+        function saveExaminationData() {
+            const id = document.getElementById("currentActiveRowId").value;
+            if (!id) return;
 
-            if (!currentAppointmentId || currentAppointmentId === 0) {
-                alert("Lütfen önce işlem yapılacak hastanın muayene panelini açın!");
-                return;
+            // Verileri kaydet/güncelle
+            examStorage[id].diagnosis = document.getElementById("examDiagnosis").value;
+            examStorage[id].tests = document.getElementById("examTests").value;
+            examStorage[id].medicines = document.getElementById("examMedicines").value;
+
+            // UI Güncelleme (Durumu "Muayene Edildi" yap ve butonları Düzenle/Yazdır formatına çevir)
+            const badge = document.getElementById(`badge-${id}`);
+            if (badge) {
+                badge.className = "badge bg-success";
+                badge.textContent = "Muayene Edildi";
             }
 
-            if (!fileInput.files || fileInput.files.length === 0) {
-                alert("Lütfen yüklenecek bir radyoloji görseli seçiniz.");
-                return;
+            const actionsDiv = document.getElementById(`actions-${id}`);
+            if (actionsDiv) {
+                actionsDiv.innerHTML = `
+                        <button class="btn btn-sm btn-info text-white py-0 px-2 fw-bold" onclick="openExamination(${id}, '${examStorage[id].patient}', '${examStorage[id].doctor}')">Düzenle</button>
+                        <button class="btn btn-sm btn-dark py-0 px-2" onclick="openExamination(${id}, '${examStorage[id].patient}', '${examStorage[id].doctor}'); printPrescription();"><i class="bi bi-printer"></i></button>
+                    `;
             }
 
-            const formData = new FormData();
-            formData.append("appointmentId", currentAppointmentId);
-            formData.append("modality", modality);
-            formData.append("file", fileInput.files[0]);
-
-            try {
-                const response = await fetch('/api/radiology/upload', {
-                    method: 'POST',
-                    body: formData
-                });
-
-                if (response.ok) {
-                    statusBox.classList.remove('d-none');
-                    fileInput.value = '';
-                    setTimeout(() => statusBox.classList.add('d-none'), 3000);
-                } else {
-                    const err = await response.json();
-                    alert(err.error || "PACS yükleme hatası.");
-                }
-            } catch (error) {
-                console.error(error);
-            }
+            document.getElementById("btnPrintPrescription").style.display = "inline-block";
+            showNotification("Muayene bulguları ve reçete başarıyla güncellendi.");
         }
 
-        async function openPacsViewer(appointmentId) {
-            try {
-                const response = await fetch(`/api/radiology/appointment/${appointmentId}`);
-                if (!response.ok) throw new Error("Görüntüler alınamadı.");
-                const images = await response.json();
-
-                const thumbsContainer = document.getElementById('pacsThumbnails');
-                const mainViewer = document.getElementById('pacsMainViewer');
-
-                thumbsContainer.innerHTML = '<span class="text-secondary small d-block mb-3">📋 Çekim Serileri</span>';
-                mainViewer.src = '';
-                resetPacsImage();
-
-                if (images.length === 0) {
-                    thumbsContainer.innerHTML += '<div class="alert alert-warning py-1 small">Bu randevuya ait yüklenmiş radyolojik çekim bulunamadı.</div>';
-                } else {
-                    images.forEach((img, index) => {
-                        const card = document.createElement('div');
-                        card.className = `card bg-black border-${index === 0 ? 'info' : 'secondary'} text-white mb-2 p-2 custom-thumb`;
-                        card.style.cursor = 'pointer';
-                        card.innerHTML = `
-                                <div class="d-flex justify-content-between align-items-center mb-1">
-                                    <span class="badge bg-info text-dark font-monospace" style="font-size:10px;">${img.modality}</span>
-                                    <small class="text-muted" style="font-size:10px;">${new Date(img.uploadDate).toLocaleDateString()}</small>
-                                </div>
-                                <img src="${img.filePath}" class="img-fluid rounded" style="max-height:80px; width:100%; object-fit:cover;">
-                            `;
-                        card.onclick = () => {
-                            document.querySelectorAll('.custom-thumb').forEach(c => c.className = 'card bg-black border-secondary text-white mb-2 p-2 custom-thumb');
-                            card.className = 'card bg-black border-info text-white mb-2 p-2 custom-thumb';
-                            mainViewer.src = img.filePath;
-                            resetPacsImage();
-                        };
-                        thumbsContainer.appendChild(card);
-                    });
-
-                    mainViewer.src = images[0].filePath;
-                }
-
-                const myModal = new bootstrap.Modal(document.getElementById('pacsModal'));
-                myModal.show();
-            } catch (error) {
-                console.error(error);
-            }
+        function closeExamination() {
+            document.getElementById("examinationPanel").style.display = "none";
+            document.getElementById("currentActiveRowId").value = "";
         }
 
-        function rotatePacsImage() {
-            currentRotation = (currentRotation + 90) % 360;
-            applyPacsTransforms();
-        }
+        function printPrescription() {
+            const id = document.getElementById("currentActiveRowId").value;
+            if (!id) return;
 
-        function invertPacsImage() {
-            isInverted = !isInverted;
-            applyPacsTransforms();
-        }
+            const data = examStorage[id];
 
-        function resetPacsImage() {
-            currentRotation = 0;
-            isInverted = false;
-            applyPacsTransforms();
-        }
+            // Çıktı şablonunu doldur
+            document.getElementById("printDate").textContent = new Date().toLocaleDateString('tr-TR') + ' ' + new Date().toLocaleTimeString('tr-TR');
+            document.getElementById("printPatientName").textContent = data.patient.toUpperCase();
+            document.getElementById("printDoctorName").textContent = data.doctor.toUpperCase();
+            document.getElementById("printDiagnosis").textContent = data.diagnosis || "Belirtilmedi";
+            document.getElementById("printTests").textContent = data.tests || "İstenmedi";
+            document.getElementById("printMedicines").textContent = data.medicines || "Yazılmadı";
 
-        function applyPacsTransforms() {
-            const img = document.getElementById('pacsMainViewer');
-            if (img) {
-                img.style.transform = `scale(1) rotate(${currentRotation}deg)`;
-                img.style.filter = isInverted ? 'invert(1)' : 'invert(0)';
-            }
+            // Tarayıcının yazdırma penceresini tetikle
+            window.print();
         }
 
         function logout() { localStorage.removeItem('hbys_logged_in'); window.location.href = 'login.html'; }

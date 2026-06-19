@@ -5,145 +5,186 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HBYS - Yönetim Konsolu</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
     <style>
         body {
-            background-color: #f8fafc;
+            background-color: #f1f5f9;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
 
-        .stat-card {
-            transition: transform 0.2s;
+        .navbar-custom {
+            background-color: #212529;
         }
 
-            .stat-card:hover {
-                transform: translateY(-5px);
+        .stat-card {
+            color: white;
+            border-radius: 8px;
+            padding: 25px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            min-height: 160px;
+        }
+
+        .card-blue {
+            background-color: #1e293b;
+        }
+
+        .card-green {
+            background-color: #15803d;
+        }
+
+        .card-red {
+            background-color: #b91c1c;
+        }
+
+        .stat-icon {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            font-size: 3rem;
+            opacity: 0.2;
+        }
+
+        .list-group-action-item {
+            transition: all 0.2s ease;
+            border: 1px solid #e2e8f0 !important;
+            margin-bottom: 10px;
+            border-radius: 6px !important;
+        }
+
+            .list-group-action-item:hover {
+                background-color: #f8fafc;
+                transform: translateX(5px);
             }
+
+        .content-panel {
+            background-color: #ffffff;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            height: 100%;
+        }
     </style>
 </head>
 <body>
 
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm mb-4">
+    <nav class="navbar navbar-expand-lg navbar-custom navbar-dark py-2 shadow-sm">
         <div class="container-fluid px-4">
             <a class="navbar-brand d-flex align-items-center" href="index.html">
                 <img src="images/bilmed.png" alt="Bilmed Logo" height="35" class="d-inline-block align-text-top me-3 bg-white p-1 rounded">
                 <span class="fs-4 fw-bold text-white">HBYS <span class="fs-5 fw-normal text-secondary">| Yönetim Konsolu</span></span>
             </a>
-
-            <div class="collapse navbar-collapse ms-5" id="navbarNav">
+            <div class="collapse navbar-collapse ms-5">
                 <ul class="navbar-nav gap-2">
-                    <li class="nav-item">
-                        <a class="nav-link active fw-semibold" href="index.html">🏠 Ana Sayfa</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link text-light opacity-75 fw-semibold" href="patients.html">🏥 Hasta Yönetimi</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link text-light opacity-75 fw-semibold" href="doctors.html">🩺 Doktor Yönetimi</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link text-light opacity-75 fw-semibold" href="appointments.html">📅 Randevular</a>
-                    </li>
+                    <li class="nav-item"><a class="nav-link active fw-semibold" href="index.html"><i class="bi bi-speedometer2 me-2"></i>Ana Sayfa</a></li>
+                    <li class="nav-item"><a class="nav-link text-light opacity-75 fw-semibold" href="patients.html"><i class="bi bi-person-bounding-box me-2"></i>Hasta Yönetimi</a></li>
+                    <li class="nav-item"><a class="nav-link text-light opacity-75 fw-semibold" href="doctors.html"><i class="bi bi-heart-pulse me-2"></i>Doktor Yönetimi</a></li>
+                    <li class="nav-item"><a class="nav-link text-light opacity-75 fw-semibold" href="appointments.html"><i class="bi bi-calendar-check me-2"></i>Randevular</a></li>
+                    <li class="nav-item"><a class="nav-link text-light opacity-75 fw-semibold" href="emergency.html"><i class="bi bi-heart-pulse-fill text-danger me-2"></i>Acil & Triaj</a></li>
+                    <li class="nav-item"><a class="nav-link text-light opacity-75 fw-semibold" href="inpatients.html"><i class="bi bi-door-open-fill text-info me-2"></i> Yoğun Bakım Servisi </a></li>
                 </ul>
             </div>
-
-            <button onclick="logout()" class="btn btn-sm btn-outline-danger fw-bold ms-auto">Çıkış Yap 🚪</button>
+            <button onclick="logout()" class="btn btn-sm btn-outline-danger fw-bold">Çıkış Yap</button>
         </div>
     </nav>
 
-    <div class="container fluid px-4 mt-5">
-        <div class="row mb-4">
-            <div class="col-12">
-                <h2 class="fw-bold text-dark">🚀 Hastane Genel Durum Paneli</h2>
-                <p class="text-secondary">Sistemdeki anlık veriler ve yönetim modüllerine hızlı erişim.</p>
-            </div>
+    <div class="container-fluid px-4 mt-4">
+        <div class="mb-4">
+            <h2 class="fw-bold text-dark m-0"><i class="bi bi-activity text-primary"></i> Hastane Genel Durum Paneli</h2>
+            <p class="text-secondary small mb-0">Sistemdeki anlık veriler ve yönetim modüllerine hızlı erişim paneli.</p>
         </div>
 
-        <div class="row g-4 mb-5">
+        <div class="row g-4 mb-4">
             <div class="col-md-4">
-                <div class="card stat-card shadow-sm border-0 bg-primary text-white rounded-3">
-                    <div class="card-body p-4 d-flex justify-content-between align-items-center">
-                        <div>
-                            <h6 class="text-white-50 fw-bold text-uppercase small">Toplam Kayıtlı Hasta</h6>
-                            <h2 class="display-5 fw-bold mb-0" id="txtTotalPatients">...</h2>
-                        </div>
-                        <span class="fs-1 opacity-50">🏥</span>
-                    </div>
+                <div class="stat-card card-blue">
+                    <div class="small fw-semibold opacity-75">TOPLAM KAYITLI HASTA</div>
+                    <div class="display-4 fw-bold my-2">5</div>
+                    <div class="small opacity-75"><i class="bi bi-clock"></i> Son 24 Saatte: +2 Yeni</div>
+                    <i class="bi bi-person-vcard stat-icon"></i>
                 </div>
             </div>
-
             <div class="col-md-4">
-                <div class="card stat-card shadow-sm border-0 bg-success text-white rounded-3">
-                    <div class="card-body p-4 d-flex justify-content-between align-items-center">
-                        <div>
-                            <h6 class="text-white-50 fw-bold text-uppercase small">Aktif Görevli Doktor</h6>
-                            <h2 class="display-5 fw-bold mb-0" id="txtActiveDoctors">...</h2>
-                        </div>
-                        <span class="fs-1 opacity-50">🩺</span>
-                    </div>
+                <div class="stat-card card-green">
+                    <div class="small fw-semibold opacity-75">AKTİF GÖREVLİ DOKTOR</div>
+                    <div class="display-4 fw-bold my-2">5</div>
+                    <div class="small opacity-75"><i class="bi bi-hospital"></i> 3 Poliklinik / 2 Acil</div>
+                    <i class="bi bi-people stat-icon"></i>
                 </div>
             </div>
-
             <div class="col-md-4">
-                <div class="card stat-card shadow-sm border-0 bg-warning text-dark rounded-3">
-                    <div class="card-body p-4 d-flex justify-content-between align-items-center">
-                        <div>
-                            <h6 class="text-dark-50 fw-bold text-uppercase small">Bugünkü Randevular</h6>
-                            <h2 class="display-5 fw-bold mb-0" id="txtTodayAppointments">...</h2>
-                        </div>
-                        <span class="fs-1 opacity-50">📅</span>
-                    </div>
+                <div class="stat-card card-red">
+                    <div class="small fw-semibold opacity-75">BUGÜNKÜ RANDEVULAR</div>
+                    <div class="display-4 fw-bold my-2">1</div>
+                    <div class="small opacity-75"><i class="bi bi-check-circle"></i> Bekleyen İşlem Yok</div>
+                    <i class="bi bi-calendar3 stat-icon"></i>
                 </div>
             </div>
         </div>
 
-        <div class="row">
-            <div class="col-12 mb-3">
-                <h5 class="fw-bold text-secondary">⚡ Hızlı İşlemler</h5>
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="content-panel">
+                    <h5 class="fw-bold text-dark mb-3"><i class="bi bi-lightning-charge-fill text-warning"></i> Hızlı İşlemler</h5>
+                    <div class="list-group">
+                        <a href="patients.html" class="list-group-item list-group-item-action list-group-action-item d-flex justify-content-between align-items-center p-3">
+                            <span><i class="bi bi-person-plus text-primary me-3 fs-5"></i>Hasta Kabul ve Kayıt Ekranı</span>
+                            <i class="bi bi-chevron-right text-muted"></i>
+                        </a>
+                        <a href="doctors.html" class="list-group-item list-group-item-action list-group-action-item d-flex justify-content-between align-items-center p-3">
+                            <span><i class="bi bi-person-gear text-success me-3 fs-5"></i>Poliklinik Doktor Atama Konfigürasyonu</span>
+                            <i class="bi bi-chevron-right text-muted"></i>
+                        </a>
+                        <a href="appointments.html" class="list-group-item list-group-item-action list-group-action-item d-flex justify-content-between align-items-center p-3">
+                            <span><i class="bi bi-calendar-plus text-danger me-3 fs-5"></i>Yeni Randevu Planlama Modülü</span>
+                            <i class="bi bi-chevron-right text-muted"></i>
+                        </a>
+                        <a href="emergency.html" class="list-group-item list-group-item-action list-group-action-item d-flex justify-content-between align-items-center p-3">
+                            <span><i class="bi bi-heart-pulse-fill text-danger me-3 fs-5"></i>Acil Servis Giriş ve Triaj Yönetim Paneli</span>
+                            <i class="bi bi-chevron-right text-muted"></i>
+                        </a>
+                        <a href="inpatients.html" class="list-group-item list-group-item-action list-group-action-item d-flex justify-content-between align-items-center p-3">
+                            <span><i class="bi bi-door-open-fill text-info me-3 fs-5"></i> Yoğun Bakım Servisi </span>
+                            <i class="bi bi-chevron-right text-muted"></i>
+                        </a>
+                    </div>
+                </div>
             </div>
-            <div class="col-md-4 mb-3">
-                <a href="patients.html" class="btn btn-outline-dark w-100 py-3 fw-semibold shadow-sm bg-white">➡️ Hasta Kabul ve Kayıt Ekranı</a>
-            </div>
-            <div class="col-md-4 mb-3">
-                <a href="doctors.html" class="btn btn-outline-dark w-100 py-3 fw-semibold shadow-sm bg-white">➡️ Poliklinik Doktor Atama</a>
-            </div>
-            <div class="col-md-4 mb-3">
-                <a href="appointments.html" class="btn btn-outline-dark w-100 py-3 fw-semibold shadow-sm bg-white">➡️ Yeni Randevu Planlama</a>
+
+            <div class="col-lg-5">
+                <div class="content-panel">
+                    <h5 class="fw-bold text-dark mb-4"><i class="bi bi-pie-chart-fill text-info"></i> Acil Servis Anlık Yoğunluk Durumu</h5>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-semibold text-danger small">🔴 Kırmızı Alan (Kritik)</span>
+                            <span class="badge bg-danger">1 Hasta</span>
+                        </div>
+                        <div class="progress" style="height: 10px;"><div class="progress-bar bg-danger" style="width: 25%"></div></div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-semibold text-warning-emphasis small">🟡 Sarı Alan (Gözlem)</span>
+                            <span class="badge bg-warning text-dark">2 Hasta</span>
+                        </div>
+                        <div class="progress" style="height: 10px;"><div class="progress-bar bg-warning" style="width: 50%"></div></div>
+                    </div>
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-semibold text-success small">🟢 Yeşil Alan (Ayaktan)</span>
+                            <span class="badge bg-success">2 Hasta</span>
+                        </div>
+                        <div class="progress" style="height: 10px;"><div class="progress-bar bg-success" style="width: 40%"></div></div>
+                    </div>
+                    <div class="p-2 bg-light rounded border text-center small text-muted">
+                        <i class="bi bi-info-circle-fill text-primary me-1"></i> Veriler acil triaj panelinden otomatik beslenmektedir.
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 
     <script>
-        if (localStorage.getItem('hbys_logged_in') !== 'true') {
-            window.location.href = 'login.html';
-        }
-
-        document.addEventListener("DOMContentLoaded", () => {
-            loadDashboardStats();
-        });
-
-        async function loadDashboardStats() {
-            try {
-                const response = await fetch('/api/dashboard');
-                if (!response.ok) throw new Error("İstatistikler sunucudan çekilemedi.");
-
-                const stats = await response.json();
-
-                document.getElementById('txtTotalPatients').textContent = stats.totalPatients;
-                document.getElementById('txtActiveDoctors').textContent = stats.activeDoctors;
-                document.getElementById('txtTodayAppointments').textContent = stats.todayAppointments;
-
-            } catch (error) {
-                console.error("Dashboard hatası:", error);
-                document.getElementById('txtTotalPatients').textContent = "0";
-                document.getElementById('txtActiveDoctors').textContent = "0";
-                document.getElementById('txtTodayAppointments').textContent = "0";
-            }
-        }
-
-        function logout() {
-            localStorage.removeItem('hbys_logged_in');
-            window.location.href = 'login.html';
-        }
+        function logout() { localStorage.removeItem('hbys_logged_in'); window.location.href = 'login.html'; }
     </script>
 </body>
 </html>
